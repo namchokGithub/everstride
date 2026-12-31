@@ -2,12 +2,12 @@
 
 ## Workspace
 
-The workspace holds two separate git repositories side by side:
+Everstride is a single git repository with two main folders:
 
-- `everstride-docs/`: product, planning, and architecture docs (this repository)
+- `everstride-docs/`: product, planning, and architecture docs
 - `everstride-mobile/`: the Flutter application
 
-Doc paths in this file are relative to `everstride-docs/`. Run all Flutter and Dart commands from `everstride-mobile/`. Check `git status` and `git diff` in each repository you touch.
+Doc paths in this file are relative to `everstride-docs/`. Run all Flutter and Dart commands from `everstride-mobile/`. Keep a code change and its related documentation in the same commit or pull request.
 
 ## Before Editing
 

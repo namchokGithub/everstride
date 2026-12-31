@@ -2,7 +2,7 @@
 
 > The product, architecture, delivery plan, and working agreements behind Everstride.
 
-Everstride is an Android-first, health-powered RPG where real-world walking becomes in-game progression. This repository is the source of truth for the project's intent, technical decisions, and current delivery status.
+Everstride is an Android-first, health-powered RPG where real-world walking becomes in-game progression. This folder is the source of truth for the project's intent, technical decisions, and current delivery status.
 
 ## At a glance
 
@@ -62,7 +62,7 @@ See [AGENTS.md](AGENTS.md) for the complete repository-specific rules.
 ## Repository layout
 
 ```text
-everstrides/
+everstride/
 ├── everstride-docs/       # Product, planning, architecture, and delivery docs
 └── everstride-mobile/     # Flutter application
 ```
