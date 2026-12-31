@@ -1,0 +1,8 @@
+_OTHER.md
+.others/*
+
+# macOS Finder metadata
+.DS_Store
+
+image/*
+DESIGN_PLAN.md
