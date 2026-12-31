@@ -72,7 +72,13 @@ dart format .
 flutter analyze
 ```
 
-Do not run `flutter test` unless explicitly asked — see [`AGENTS.md`](../AGENTS.md).
+Run the tests relevant to your change:
+
+```sh
+flutter test test/features/quest
+```
+
+AI agents must ask before running the full test suite; see [`AGENTS.md`](../AGENTS.md).
 
 For current build status and what to work on next, see `everstride-docs/PROGRESS.md`.
 

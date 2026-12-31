@@ -2,10 +2,13 @@
 
 อ้างอิงแผนงานที่ [EVERSTRIDE_PLAN.md](EVERSTRIDE_PLAN.md)
 
-## สถานะปัจจุบัน (2026-09-10, อัปเดตล่าสุด)
+## สถานะปัจจุบัน (2027-01-01, อัปเดตล่าสุด)
 
 Phase 0–6 เสร็จแล้ว: Health Connect sync, Player progression, Greenwood Trail,
 Daily Quests, Trail Supplies, และ Supabase Auth/Cloud Backup ทำงานแล้ว
+
+Phase 6.1 (Balancing Metrics) และ Phase 7 (UI & UX Polish) implement แล้ว
+แต่ยังเหลือ manual checks และการเก็บ baseline; Phase 7.1 ยังไม่มี spec/plan
 
 สิ่งที่ต้องระวัง: Cloud Backup ยังปลอดภัยสำหรับการเล่นหลักเครื่องเดียวเท่านั้น
 สองเครื่องที่ผูกบัญชีเดียวกันสามารถเขียน snapshot ทับกันได้ จึงต้องทำ
