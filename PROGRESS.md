@@ -13,9 +13,9 @@ Multi-device Save Safety ก่อนเปิดให้เล่นสลั�
 
 ## เป้าหมายถัดไป
 
-1. ออกแบบ Multi-device Save Safety และทดสอบ conflict/offline restore
-2. ทำ Phase 6.1 Balancing Metrics Instrumentation และเก็บ baseline การเล่น
-3. ทำ Phase 7 Full UI & UX Polish
+1. ออกแบบ Multi-device Save Safety (Phase 7.1) และทดสอบ conflict/offline restore
+2. Phase 6.1 (implement แล้ว): รัน manual database checks และเก็บ baseline การเล่น 1–2 สัปดาห์
+3. Phase 7 (implement แล้ว): รัน manual checks ด้าน visual, screen reader, reduced motion และ light/dark
 
 ## Checklist implementation history
 
@@ -208,8 +208,8 @@ Phase 7 / Full UI and UX polish ใน `game-design/adventure-system.md`,
 1. ออกแบบ Multi-device Save Safety ก่อนเปิดให้เล่นสลับเครื่อง: กำหนดพฤติกรรมเมื่อ local/cloud ต่างกันและเมื่อกลับจาก offline โดยเริ่มจากตรวจ revision และปฏิเสธการเขียนข้อมูลเก่าที่ฝั่ง server แบบ atomic พร้อมเก็บ local progress ไว้ให้ผู้ใช้ตัดสินใจ การ fetch ก่อน push อย่างเดียวไม่ป้องกันสองเครื่องเขียนพร้อมกัน
 2. กำหนดวิธีย้ายเครื่อง/แก้ conflict ที่ผู้ใช้เข้าใจได้ รวมถึงการเล่น offline พร้อมกัน และกติกา Steps/Quest ข้ามเครื่องเพื่อไม่ให้รับรางวัลซ้ำ ห้ามบวก Energy/Gold ของสอง snapshot เข้าด้วยกันโดยตรง; เลือกนโยบายใน spec ก่อน implement
 3. ยืนยันด้วยสองเครื่องจริงหรือ integration tests: A อัปเดต cloud แล้ว B ส่ง save เก่า, เขียนพร้อมกัน, offline แล้ว reconnect, retry หลัง request ขาดการตอบกลับ และ restore ตามด้วย Health sync ต้องไม่ทับความคืบหน้าเงียบ ๆ หรือให้รางวัลซ้ำ
-4. ทำ Phase 6.1 แล้วเก็บ baseline 1–2 สัปดาห์ก่อนปรับ balance ครั้งใหญ่ ระหว่างที่ multi-device ยังไม่พร้อมสามารถเก็บข้อมูลด้วยเครื่องหลักเครื่องเดียวได้ โดยแยก session ที่ใช้ debug Steps ออกจากการเล่นจริง
-5. ทำ Phase 7 โดยเน้นสถานะ backup/conflict, ความชัดเจนของค่าใช้จ่ายและรางวัล, และ feedback หลัง sync/Adventure/Quest จากนั้นค่อยเลือกปรับ balance ตามข้อมูลและความคิดเห็นผู้เล่น
+4. Phase 6.1 implement แล้ว: รัน manual database checks แล้วเก็บ baseline 1–2 สัปดาห์ก่อนปรับ balance ครั้งใหญ่ ระหว่างที่ multi-device ยังไม่พร้อมสามารถเก็บข้อมูลด้วยเครื่องหลักเครื่องเดียวได้ โดยแยก session ที่ใช้ debug Steps ออกจากการเล่นจริง
+5. Phase 7 implement แล้ว: รัน manual checks ที่เหลือ ส่วน UI สถานะ backup/conflict ให้ออกแบบพร้อม Phase 7.1 จากนั้นค่อยเลือกปรับ balance ตามข้อมูลและความคิดเห็นผู้เล่น
 
 รายการ Multi-device ข้างต้นเป็นข้อเสนอสำหรับ spec/plan ถัดไป ยังไม่ใช่ความสามารถที่ implement แล้ว และยังไม่รับรองการ merge การเล่นพร้อมกันหลายเครื่อง
 
@@ -218,4 +218,4 @@ Phase 7 / Full UI and UX polish ใน `game-design/adventure-system.md`,
 - อย่าเรียก Supabase / Health Connect / SQLite ตรงจาก UI widget — ต้องผ่าน repository interface
 - อย่าเพิ่ม Go API หรือ Flame จนกว่าจะจำเป็นจริง
 - เขียน test คู่กับ logic ที่เกี่ยวกับ reward/progression (กันรางวัลซ้ำ)
-- รัน formatter/analyzer/tests หลังแก้โค้ดที่มีผลจริง
+- รัน formatter/analyzer และ test ที่เกี่ยวข้องหลังแก้โค้ดที่มีผลจริง (full test suite ต้องขอผู้ใช้ก่อน ดู [AGENTS.md](AGENTS.md))

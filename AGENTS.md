@@ -1,5 +1,14 @@
 # Everstride — Agent Instruction
 
+## Workspace
+
+The workspace holds two separate git repositories side by side:
+
+- `everstride-docs/`: product, planning, and architecture docs (this repository)
+- `everstride-mobile/`: the Flutter application
+
+Doc paths in this file are relative to `everstride-docs/`. Run all Flutter and Dart commands from `everstride-mobile/`. Check `git status` and `git diff` in each repository you touch.
+
 ## Before Editing
 
 Before making changes:
@@ -21,8 +30,8 @@ Preserve existing naming conventions and project structure unless there is a cle
 Always read:
 
 - `CONTEXT.md`
-- `PROGRESS.md`
-- the active plan under `plan/` or `specs/`
+- `PROGRESS.md`: only the current status, the next goals, and the phase relevant to the task. The rest is history; do not read the whole file by default.
+- the active plan under `plans/` and its matching spec under `specs/`, if one exists
 
 Then read the relevant design documents for the feature.
 
@@ -73,8 +82,7 @@ Do not assume older plans still describe the current implementation.
 
 ## Health
 
-- Health Connect must only be accessed through HealthRepository.
-- Never award steps twice.
+- Health Connect must only be accessed through HealthRepository. The only exception is the debug step seeder, which writes test steps directly and must stay behind `kDebugMode`.
 - Permission denial must not crash the app.
 
 ## Supabase
@@ -82,6 +90,25 @@ Do not assume older plans still describe the current implementation.
 - Do not call Supabase directly from UI.
 - Never use service-role keys in Flutter.
 - Respect RLS.
+
+## Rewards
+
+- Never award the same steps, Quest claim, or Adventure completion twice, including after a retry, an app restart, or a cloud restore.
+- Spend costs and grant rewards atomically; a failure must not leave partial state.
+
+## Local Database (Drift)
+
+When changing a table in `lib/core/database/app_database.dart`:
+
+- Increment `schemaVersion` and add the matching `onUpgrade` step. Existing player data must survive the upgrade.
+- Regenerate code with `dart run build_runner build`. Never edit `*.g.dart` by hand.
+- Check whether the cloud snapshot and restore flow must change too.
+
+## Cloud Saves
+
+- Never overwrite an existing remote save from a newly linked device until the player explicitly chooses Restore or Replace.
+- Never merge two snapshots by adding their Energy or Gold together.
+- Multi-device play is not conflict-safe yet. Do not present it as supported.
 
 ## Game Design
 
@@ -100,17 +127,21 @@ Temporary MVP values should remain clearly identifiable as temporary.
 
 ## Testing
 
-Run `flutter format .` and `flutter analyze` freely.
+Run `dart format .` and `flutter analyze` freely.
 
-Do not run `flutter test` (or any test command) unless the user explicitly asks for it in that message.
+Write tests alongside reward and progression logic.
+
+Run the test files relevant to your change freely, for example `flutter test test/features/quest`. Ask before running the full test suite.
 
 ## Git
 
-Never run `git commit` (or any command that creates a commit). Absolutely no exceptions — leave staging/committing to the user.
+- Do not commit (or run any command that creates a commit) unless the user explicitly authorizes it for the current run. Authorization recorded in an older plan does not carry over. Otherwise, leave staging and committing to the user.
+- Do not add a `Co-Authored-By` trailer to commits.
+- Do not push unless the user asks for it separately. Permission to commit is not permission to push.
 
 ## Error Handling and Logging
 
-Use the project's `Result<T></t> / Ok<T></t> / Err<T></t>` boundaries where established.
+Use the project's `Result<T>` / `Ok<T>` / `Err<T>` boundaries where established.
 Do not allow raw external/database exceptions to cross repository/use-case boundaries when the existing architecture wraps them.
 Use the existing AppLogger.
 Do not log sensitive health information unnecessarily.
@@ -150,7 +181,7 @@ game-design/
 specs/
 = Approved design rationale for a specific feature
 
-plan/
+plans/
 = Implementation tasks and execution order
 
 AGENTS.md
