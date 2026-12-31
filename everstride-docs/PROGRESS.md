@@ -218,4 +218,4 @@ Phase 7 / Full UI and UX polish ใน `game-design/adventure-system.md`,
 - อย่าเรียก Supabase / Health Connect / SQLite ตรงจาก UI widget — ต้องผ่าน repository interface
 - อย่าเพิ่ม Go API หรือ Flame จนกว่าจะจำเป็นจริง
 - เขียน test คู่กับ logic ที่เกี่ยวกับ reward/progression (กันรางวัลซ้ำ)
-- รัน formatter/analyzer และ test ที่เกี่ยวข้องหลังแก้โค้ดที่มีผลจริง (full test suite ต้องขอผู้ใช้ก่อน ดู [AGENTS.md](AGENTS.md))
+- รัน formatter/analyzer และ test ที่เกี่ยวข้องหลังแก้โค้ดที่มีผลจริง (full test suite ต้องขอผู้ใช้ก่อน ดู [AGENTS.md](../AGENTS.md))

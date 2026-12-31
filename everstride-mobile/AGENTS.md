@@ -1,3 +1,0 @@
-# Everstride Mobile — Agent Instruction
-
-Read `../everstride-docs/AGENTS.md` before making changes. It holds the working rules for the whole repository; do not duplicate them here.

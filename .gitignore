@@ -2,4 +2,5 @@
 .DS_Store
 
 # Personal editor settings
+.vscode
 .vscode/settings.json

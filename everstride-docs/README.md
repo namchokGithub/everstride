@@ -22,7 +22,7 @@ Everstride is an Android-first, health-powered RPG where real-world walking beco
 | [Development plan](EVERSTRIDE_PLAN.md)              | MVP scope, architecture principles, and phased implementation plan   |
 | [Progress tracker](PROGRESS.md)                     | What is complete, what is next, and the active checklist             |
 | [Architecture decisions](DECISIONS.md)              | Key technical decisions, their rationale, and revisit conditions     |
-| [Working agreement](AGENTS.md)                      | Guardrails for contributors and AI agents working in this repository |
+| [Working agreement](../AGENTS.md)                      | Guardrails for contributors and AI agents working in this repository |
 | [Manual recheck steps](development/testing.md)      | Quick smoke-test steps to confirm each phase still works             |
 | [Core game loop](game-design/core-loop.md)          | Player-facing flow from real-world activity to RPG progression       |
 | [Energy system](game-design/energy-system.md)       | Rules for earning, storing, and spending Energy                      |
@@ -38,7 +38,7 @@ Everstride is an Android-first, health-powered RPG where real-world walking beco
 Choose the path that fits what you need:
 
 - **New to Everstride?** Read [Project context](CONTEXT.md), then [Development plan](EVERSTRIDE_PLAN.md).
-- **Ready to contribute?** Follow the [mobile app setup guide](../everstride-mobile/README.md), then read the [working agreement](AGENTS.md).
+- **Ready to contribute?** Follow the [mobile app setup guide](../everstride-mobile/README.md), then read the [working agreement](../AGENTS.md).
 - **Picking up implementation work?** Start with the [progress tracker](PROGRESS.md); it identifies the current priority and next concrete tasks.
 - **Questioning an architectural choice?** Check [Architecture decisions](DECISIONS.md) before proposing a change.
 
@@ -57,7 +57,7 @@ The current MVP includes Health Connect sync, Energy, Greenwood Trail, Daily Que
 - Protect progression logic from duplicate rewards.
 - Record significant architectural changes in [DECISIONS.md](DECISIONS.md) and update [PROGRESS.md](PROGRESS.md) when implementation status changes.
 
-See [AGENTS.md](AGENTS.md) for the complete repository-specific rules.
+See [AGENTS.md](../AGENTS.md) for the complete repository-specific rules.
 
 ## Repository layout
 

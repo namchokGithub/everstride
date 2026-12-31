@@ -72,7 +72,7 @@ dart format .
 flutter analyze
 ```
 
-Do not run `flutter test` unless explicitly asked — see `everstride-docs/AGENTS.md`.
+Do not run `flutter test` unless explicitly asked — see [`AGENTS.md`](../AGENTS.md).
 
 For current build status and what to work on next, see `everstride-docs/PROGRESS.md`.
 
