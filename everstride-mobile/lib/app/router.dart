@@ -8,7 +8,7 @@ import '../features/adventure/presentation/screens/adventure_screen.dart';
 import '../features/auth/presentation/screens/auth_screen.dart';
 import '../features/journal/presentation/screens/journal_screen.dart';
 import '../features/player/presentation/screens/character_screen.dart';
-import '../features/settings/presentation/screens/menu_screen.dart';
+import '../features/settings/presentation/screens/settings_screen.dart';
 import 'screens/camp_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/permission_screen.dart';
@@ -64,7 +64,7 @@ GoRouter createRouter({String initialLocation = '/splash'}) => GoRouter(
         ),
         GoRoute(
           path: '/settings',
-          builder: (context, state) => const MenuScreen(),
+          builder: (context, state) => const SettingsScreen(),
         ),
         GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
       ],

@@ -1,6 +1,6 @@
 # Phase 8: Cozy fantasy UI redesign plan
 
-> **Status: In progress.** PRs 1 to 4 are implemented. Start each later PR only when the
+> **Status: In progress.** PRs 1 to 5 are implemented. Start each later PR only when the
 > user asks for it.
 >
 > **For agentic workers:** Use superpowers:executing-plans or
@@ -306,14 +306,15 @@ shell and home tests.
 `quest_catalog.dart`. Rename `menu_screen.dart` to `settings_screen.dart`. Update
 their tests and `quests.md`.
 
-- [ ] Build Journal with the Quests and Activity tabs. Move the temporary date row
+- [x] Build Journal with the Quests and Activity tabs. Move the temporary date row
       into Activity.
-- [ ] Build Character with the stats panel.
-- [ ] Build Settings with Account, Data & Sync, and About. Keep the restore or
+- [x] Build Character with the stats panel.
+- [x] Build Settings with Account, Data & Sync, and About. Keep the restore or
       replace prompt, backup errors with **Retry**, and the debug tools.
-- [ ] Show **Sign Out** only when the player is signed in.
-- [ ] Remove the old `AppTheme` colors and any asset that nothing uses.
-- [ ] Unit: all four Quest states render, and a failed claim keeps its message.
+- [x] Show **Sign Out** only when the player is signed in.
+- [x] Remove the old `AppTheme` colors. Stop bundling the old logos that nothing
+      uses. The files stay in `lib/assets/branding/`.
+- [x] Unit: all four Quest states render, and a failed claim keeps its message.
       Signed-out Settings has no **Sign Out**. The restore or replace prompt appears.
 - [ ] Live: claim a Quest, then sign in with an existing backup and choose Restore.
 

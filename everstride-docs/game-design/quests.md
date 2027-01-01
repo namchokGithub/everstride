@@ -146,7 +146,8 @@ one completed Adventure in the MVP.
 ## Initial Daily Quest set
 
 Every MVP day uses the same three Quests. Fixed content is easier to explain
-and validate before introducing variety.
+and validate before introducing variety. The names below are design names. The
+app shows the objective as the title, such as "Walk 1,000 steps".
 
 | ID                | Quest           |            Objective |          Reward | Role                                 |
 | ----------------- | --------------- | -------------------: | --------------: | ------------------------------------ |

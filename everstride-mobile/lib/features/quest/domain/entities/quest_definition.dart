@@ -4,7 +4,6 @@ class QuestDefinition {
   const QuestDefinition({
     required this.id,
     required this.title,
-    required this.description,
     required this.objectiveType,
     required this.target,
     required this.expReward,
@@ -14,7 +13,6 @@ class QuestDefinition {
 
   final String id;
   final String title;
-  final String description;
   final QuestObjectiveType objectiveType;
   final int target;
   final int expReward;

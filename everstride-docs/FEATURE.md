@@ -50,11 +50,11 @@ Rules: [Economy](game-design/economy.md)
 
 Three quests are available each day. Players claim rewards from the Journal.
 
-| Quest           | Goal                 | EXP | Gold |
-| --------------- | -------------------- | --- | ---- |
-| First Steps     | Walk 1,000 steps     | 10  | 5    |
-| Wanderer's Path | Walk 3,000 steps     | 20  | 10   |
-| Trailbound      | Complete 1 Adventure | 15  | 10   |
+| Quest                | EXP | Gold |
+| -------------------- | --- | ---- |
+| Walk 1,000 steps     | 10  | 5    |
+| Walk 3,000 steps     | 20  | 10   |
+| Complete 1 Adventure | 15  | 10   |
 
 Rules: [Daily Quests](game-design/quests.md)
 

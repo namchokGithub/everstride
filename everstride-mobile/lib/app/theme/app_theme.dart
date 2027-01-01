@@ -1,69 +1,37 @@
 import 'package:flutter/material.dart';
 
 import 'cozy_colors.dart';
+import 'cozy_text.dart';
 
-class AppTheme {
-  const AppTheme._();
+/// Material theme for the parts the cozy components don't draw, such as the
+/// date picker, text fields, and snack bars.
+abstract final class AppTheme {
+  static final light = _build(Brightness.light, CozyColors.light);
+  static final dark = _build(Brightness.dark, CozyColors.dark);
 
-  static const jade = Color(0xFF2E9B5F);
-  static const mint = Color(0xFFA9F1C9);
-  static const deepNavy = Color(0xFF16233D);
-  static const warmCream = Color(0xFFFBF6EC);
-  static const amber = Color(0xFFE8B93F);
-  static const berry = Color(0xFFC65D5D);
-
-  static const backgroundColor = warmCream;
-  static const surfaceColor = Color(0xFFFFFFFF);
-  static const textPrimaryColor = deepNavy;
-  static const textSecondaryColor = Color(0xFF5B6B7A);
-
-  static ThemeData get light => ThemeData(
-    useMaterial3: true,
-    extensions: const [CozyColors.light],
-    scaffoldBackgroundColor: backgroundColor,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: jade,
-      brightness: Brightness.light,
-      surface: surfaceColor,
-      error: berry,
-    ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: backgroundColor,
-      foregroundColor: textPrimaryColor,
-      elevation: 0,
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: deepNavy,
-        foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        padding: const EdgeInsets.symmetric(vertical: 16),
+  static ThemeData _build(Brightness brightness, CozyColors colors) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: CozyColors.primaryTop,
+      brightness: brightness,
+      surface: colors.panel,
+      onSurface: colors.ink,
+      onSurfaceVariant: colors.inkMuted,
+      error: colors.danger,
+    );
+    return ThemeData(
+      useMaterial3: true,
+      fontFamily: CozyText.family,
+      extensions: [colors],
+      colorScheme: scheme,
+      scaffoldBackgroundColor: colors.surface,
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
       ),
-    ),
-  );
-
-  static ThemeData get dark => ThemeData(
-    useMaterial3: true,
-    extensions: const [CozyColors.dark],
-    scaffoldBackgroundColor: deepNavy,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: jade,
-      brightness: Brightness.dark,
-      surface: const Color(0xFF20314F),
-      error: berry,
-    ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: deepNavy,
-      foregroundColor: warmCream,
-      elevation: 0,
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: jade,
-        foregroundColor: deepNavy,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        padding: const EdgeInsets.symmetric(vertical: 16),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: colors.panel,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
       ),
-    ),
-  );
+    );
+  }
 }

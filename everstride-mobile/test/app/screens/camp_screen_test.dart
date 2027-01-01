@@ -199,7 +199,6 @@ void main() {
     await tester.tap(find.text('Journal'));
     await tester.pumpAndSettle();
     expect(find.byType(JournalScreen), findsOneWidget);
-    expect(find.byTooltip('Pick a date'), findsOneWidget);
 
     container.read(_probeProvider.notifier).bump();
     await tester.pump();

@@ -71,7 +71,7 @@ flutter:
   assets:
     - .env
     - lib/assets/bg.png
-    - lib/assets/branding/
+    - lib/assets/branding/splash-logo.png
     - lib/assets/art/
     - lib/assets/fonts/OFL.txt
 

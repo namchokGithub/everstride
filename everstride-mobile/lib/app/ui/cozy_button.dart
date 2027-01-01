@@ -6,7 +6,7 @@ import 'cozy_panel.dart';
 
 enum CozyButtonVariant { primary, secondary, danger }
 
-/// Full-width pill button. A null [onPressed] disables it.
+/// Pill button, full width unless [compact]. A null [onPressed] disables it.
 class CozyButton extends StatelessWidget {
   const CozyButton({
     super.key,
@@ -16,8 +16,9 @@ class CozyButton extends StatelessWidget {
     this.leading,
     this.showChevron = false,
     this.busy = false,
-    this.minHeight = 64,
-  });
+    double? minHeight,
+    this.compact = false,
+  }) : minHeight = minHeight ?? (compact ? 48 : 64);
 
   final String label;
   final VoidCallback? onPressed;
@@ -28,6 +29,9 @@ class CozyButton extends StatelessWidget {
   /// Shows a spinner in place of [leading] and ignores taps.
   final bool busy;
   final double minHeight;
+
+  /// Only as wide as its label, for use inside a row.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +55,7 @@ class CozyButton extends StatelessWidget {
     };
     final onTap = busy ? null : onPressed;
     final radius = BorderRadius.circular(minHeight / 2);
-    final textStyle = variant == CozyButtonVariant.primary
+    final textStyle = variant == CozyButtonVariant.primary && !compact
         ? CozyText.button
         : CozyText.section;
     final icon = busy
@@ -86,14 +90,17 @@ class CozyButton extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     minHeight: minHeight,
-                    minWidth: double.infinity,
+                    minWidth: compact ? 0 : double.infinity,
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: compact ? 16 : 20,
                       vertical: 8,
                     ),
                     child: Row(
+                      mainAxisSize: compact
+                          ? MainAxisSize.min
+                          : MainAxisSize.max,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         if (icon != null) ...[icon, const SizedBox(width: 12)],

@@ -1,162 +1,167 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../../../app/theme/app_theme.dart';
+import '../../../../app/theme/cozy_colors.dart';
+import '../../../../app/theme/cozy_text.dart';
+import '../../../../app/ui/cozy_button.dart';
+import '../../../../app/ui/cozy_header.dart';
+import '../../../../app/ui/cozy_panel.dart';
+import '../../../../app/ui/cozy_segmented.dart';
+import '../../../../app/ui/game_art.dart';
+import '../../../../app/ui/scene_scaffold.dart';
 import '../../../../core/errors/result.dart';
 import '../../../quest/domain/entities/quest_instance.dart';
 import '../../../quest/domain/quest_catalog.dart';
 import '../../../quest/presentation/controllers/quest_controller.dart';
 import '../widgets/daily_steps_tile.dart';
+import '../widgets/quest_row.dart';
 
-class JournalScreen extends ConsumerWidget {
+enum _JournalTab { quests, activity }
+
+class JournalScreen extends StatefulWidget {
   const JournalScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(questControllerProvider);
-    final instances = switch (state?.value) {
-      Ok(:final value) => value,
-      _ => null,
-    };
-    if (instances == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Journal')),
-        body: const Center(child: Text("Gathering today's Quests…")),
-      );
-    }
-    final sorted = [...instances]
-      ..sort(
-        (a, b) => dailyQuestCatalog
-            .firstWhere((q) => q.id == a.questId)
-            .sortOrder
-            .compareTo(
-              dailyQuestCatalog.firstWhere((q) => q.id == b.questId).sortOrder,
-            ),
-      );
-    return Scaffold(
-      appBar: AppBar(title: const Text('Journal')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+  State<JournalScreen> createState() => _JournalScreenState();
+}
+
+class _JournalScreenState extends State<JournalScreen> {
+  var _tab = _JournalTab.quests;
+
+  @override
+  Widget build(BuildContext context) => CozyScaffold(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text("Today's Quests", style: Theme.of(context).textTheme.titleLarge),
+          CozyHeader(title: 'Journal', onBack: () => context.pop()),
+          const SizedBox(height: 8),
+          const ArtImage(GameArt.journalBook, height: 160),
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: CozySegmented<_JournalTab>(
+              options: const [
+                (value: _JournalTab.quests, label: 'Quests'),
+                (value: _JournalTab.activity, label: 'Activity'),
+              ],
+              selected: _tab,
+              onChanged: (tab) => setState(() => _tab = tab),
+            ),
+          ),
           const SizedBox(height: 12),
-          for (final instance in sorted) _QuestCard(instance: instance),
-          const DailyStepsTile(),
+          _Parchment(
+            child: switch (_tab) {
+              _JournalTab.quests => const _QuestList(),
+              _JournalTab.activity => const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: DailyStepsTile(),
+              ),
+            },
+          ),
         ],
       ),
-    );
-  }
+    ),
+  );
 }
 
-class _QuestCard extends ConsumerWidget {
-  const _QuestCard({required this.instance});
-  final QuestInstance instance;
+/// Page with a decorated corner on each side.
+class _Parchment extends StatelessWidget {
+  const _Parchment({required this.child});
+
+  final Widget child;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final definition = dailyQuestCatalog.firstWhere(
-      (q) => q.id == instance.questId,
-    );
-    final ratio = (instance.progress / instance.target).clamp(0, 1).toDouble();
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  definition.title,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                _QuestStatusLabel(status: instance.status),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(definition.description),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(value: ratio),
-            const SizedBox(height: 4),
-            Text(
-              '${instance.progress.clamp(0, instance.target)} / ${instance.target}',
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '+${instance.expReward} EXP, +${instance.goldReward} Gold',
-                ),
-                if (instance.status == QuestStatus.claimable)
-                  ElevatedButton(
-                    onPressed: () async {
-                      final result = await ref
-                          .read(questControllerProvider.notifier)
-                          .claim(instance);
-                      if (!context.mounted) return;
-                      switch (result) {
-                        case Ok():
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Claimed! +${instance.expReward} EXP, +${instance.goldReward} Gold',
-                              ),
-                            ),
-                          );
-                        case Err(:final failure):
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(failure.message)),
-                          );
-                      }
-                    },
-                    child: const Text('Claim'),
-                  ),
-              ],
-            ),
-          ],
+  Widget build(BuildContext context) => Stack(
+    children: [
+      SizedBox(
+        width: double.infinity,
+        child: CozyPanel(
+          radius: 12,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: child,
         ),
       ),
-    );
-  }
+      for (final (index, corner) in const [
+        Alignment.topLeft,
+        Alignment.topRight,
+        Alignment.bottomRight,
+        Alignment.bottomLeft,
+      ].indexed)
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Align(
+              alignment: corner,
+              child: RotatedBox(
+                quarterTurns: index,
+                child: const ArtImage.icon(
+                  GameArt.frameCorner,
+                  size: 20,
+                  fallbackColor: Color(0xFFD9A441),
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
 }
 
-class _QuestStatusLabel extends StatelessWidget {
-  const _QuestStatusLabel({required this.status});
+class _QuestList extends ConsumerWidget {
+  const _QuestList();
 
-  final QuestStatus status;
+  static int _sortOrder(QuestInstance instance) => dailyQuestCatalog
+      .firstWhere((quest) => quest.id == instance.questId)
+      .sortOrder;
 
   @override
-  Widget build(BuildContext context) {
-    final label = switch (status) {
-      QuestStatus.inProgress => 'In Progress',
-      QuestStatus.claimable => 'Ready to claim',
-      QuestStatus.claimed => 'Claimed',
-      QuestStatus.expired => 'Expired',
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = CozyColors.of(context);
+    final state = ref.watch(questControllerProvider);
+    final failed = switch (state) {
+      AsyncData(value: Err()) || AsyncError() => true,
+      _ => false,
     };
-    if (status != QuestStatus.claimable) {
-      return Text(
-        label,
-        style: const TextStyle(
-          fontWeight: FontWeight.w600,
-          color: AppTheme.textSecondaryColor,
+    final quests = switch (state?.value) {
+      Ok(:final value) => [
+        ...value,
+      ]..sort((a, b) => _sortOrder(a).compareTo(_sortOrder(b))),
+      _ => null,
+    };
+    if (quests == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        child: Column(
+          children: [
+            Text(
+              failed
+                  ? "Today's Quests didn't load."
+                  : "Gathering today's Quests…",
+              textAlign: TextAlign.center,
+              style: CozyText.body.copyWith(color: colors.ink),
+            ),
+            if (failed) ...[
+              const SizedBox(height: 12),
+              CozyButton(
+                label: 'Try again',
+                variant: CozyButtonVariant.secondary,
+                minHeight: 56,
+                onPressed: () => ref.invalidate(questControllerProvider),
+              ),
+            ],
+          ],
         ),
       );
     }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppTheme.mint,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          fontWeight: FontWeight.w700,
-          color: AppTheme.deepNavy,
-        ),
-      ),
+    return Column(
+      children: [
+        for (final (index, quest) in quests.indexed) ...[
+          if (index > 0) Divider(height: 1, color: colors.track),
+          QuestRow(instance: quest),
+        ],
+      ],
     );
   }
 }

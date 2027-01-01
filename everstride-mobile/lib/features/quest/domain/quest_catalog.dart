@@ -3,8 +3,7 @@ import 'entities/quest_definition.dart';
 const dailyQuestCatalog = [
   QuestDefinition(
     id: 'daily_steps_1000',
-    title: 'First Steps',
-    description: 'Walk 1,000 Steps today.',
+    title: 'Walk 1,000 steps',
     objectiveType: QuestObjectiveType.dailySteps,
     target: 1000,
     expReward: 10,
@@ -13,8 +12,7 @@ const dailyQuestCatalog = [
   ),
   QuestDefinition(
     id: 'daily_steps_3000',
-    title: "Wanderer's Path",
-    description: 'Walk 3,000 Steps today.',
+    title: 'Walk 3,000 steps',
     objectiveType: QuestObjectiveType.dailySteps,
     target: 3000,
     expReward: 20,
@@ -23,8 +21,7 @@ const dailyQuestCatalog = [
   ),
   QuestDefinition(
     id: 'daily_adventure_1',
-    title: 'Trailbound',
-    description: 'Complete 1 Adventure today.',
+    title: 'Complete 1 Adventure',
     objectiveType: QuestObjectiveType.adventureCompletions,
     target: 1,
     expReward: 15,

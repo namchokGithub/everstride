@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme/cozy_colors.dart';
+import '../../../../app/theme/cozy_text.dart';
+import '../../../../app/ui/cozy_button.dart';
+import '../../../../app/ui/cozy_header.dart';
+import '../../../../app/ui/scene_scaffold.dart';
 import '../../../../core/errors/result.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../controllers/auth_controller.dart';
@@ -66,54 +71,51 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(_isSignUp ? 'Sign Up' : 'Sign In')),
-    body: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _email,
-            decoration: const InputDecoration(labelText: 'Email'),
-            keyboardType: TextInputType.emailAddress,
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _password,
-            decoration: const InputDecoration(labelText: 'Password'),
-            obscureText: true,
-          ),
-          if (_message != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              _message!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+  Widget build(BuildContext context) {
+    final colors = CozyColors.of(context);
+    final action = _isSignUp ? 'Sign Up' : 'Sign In';
+    return CozyScaffold(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CozyHeader(title: action, onBack: () => context.pop()),
+            const SizedBox(height: 32),
+            TextField(
+              controller: _email,
+              decoration: const InputDecoration(labelText: 'Email'),
+              keyboardType: TextInputType.emailAddress,
             ),
-          ],
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: _submitting ? null : _submit,
-            child: _submitting
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(_isSignUp ? 'Sign Up' : 'Sign In'),
-          ),
-          TextButton(
-            onPressed: _submitting
-                ? null
-                : () => setState(() => _isSignUp = !_isSignUp),
-            child: Text(
-              _isSignUp
+            const SizedBox(height: 12),
+            TextField(
+              controller: _password,
+              decoration: const InputDecoration(labelText: 'Password'),
+              obscureText: true,
+            ),
+            if (_message != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                _message!,
+                style: CozyText.body.copyWith(color: colors.danger),
+              ),
+            ],
+            const SizedBox(height: 24),
+            CozyButton(label: action, busy: _submitting, onPressed: _submit),
+            const SizedBox(height: 12),
+            CozyButton(
+              label: _isSignUp
                   ? 'Already have an account? Sign In'
                   : "Don't have an account? Sign Up",
+              variant: CozyButtonVariant.secondary,
+              minHeight: 56,
+              onPressed: _submitting
+                  ? null
+                  : () => setState(() => _isSignUp = !_isSignUp),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

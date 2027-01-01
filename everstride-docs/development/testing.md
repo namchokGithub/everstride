@@ -227,3 +227,9 @@ storage.
 6. Begin an Adventure, then close the app during the exploring scene and reopen it.
    Energy is spent once, and the EXP and Gold are present.
 7. Turn on **Remove animations** in Android settings. Begin goes straight to the result.
+8. In Journal, claim a ready Quest. Its **Claim** button becomes a gold check.
+9. On a second device, sign in to an account that has a backup. **Review** in
+   Settings offers Restore, Replace, and Cancel. Choose Restore.
+
+Steps in the older sections above use the previous names: Home is now Camp, and
+Menu is now Settings, opened with the gear on Camp.
