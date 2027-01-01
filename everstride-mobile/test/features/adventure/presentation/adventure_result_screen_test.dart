@@ -28,17 +28,17 @@ void main() {
       const MaterialApp(home: AdventureResultScreen(result: _leveledUpResult)),
     );
 
-    expect(find.text('Level Up! 1 → 2'), findsOneWidget);
+    expect(find.text('Level Up! Lv. 2'), findsOneWidget);
     expect(
       find.ancestor(
-        of: find.text('Level Up! 1 → 2'),
-        matching: find.byType(Transform),
+        of: find.text('Level Up! Lv. 2'),
+        matching: find.byType(TweenAnimationBuilder<double>),
       ),
       findsOneWidget,
     );
   });
 
-  testWidgets('reduced motion renders level-up feedback without a transform', (
+  testWidgets('reduced motion renders level-up feedback without motion', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -50,11 +50,11 @@ void main() {
       ),
     );
 
-    expect(find.text('Level Up! 1 → 2'), findsOneWidget);
+    expect(find.text('Level Up! Lv. 2'), findsOneWidget);
     expect(
       find.ancestor(
-        of: find.text('Level Up! 1 → 2'),
-        matching: find.byType(Transform),
+        of: find.text('Level Up! Lv. 2'),
+        matching: find.byType(TweenAnimationBuilder<double>),
       ),
       findsNothing,
     );

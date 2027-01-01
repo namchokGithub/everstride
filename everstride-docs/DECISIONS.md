@@ -64,3 +64,19 @@ Revisit when:
 
 - An iOS build is actually planned and HealthKit behavior under this package needs validating
 - The package stalls or a Health Connect API gap forces a workaround
+
+## ADR-006: The Adventure progress screen runs after the save
+
+Reason:
+
+- The UX board shows an exploring screen, but the game rules resolve an Adventure immediately
+- Saving the cost and rewards first means that skipping, going back, or closing the app cannot lose or duplicate them
+
+Trade-off:
+
+- The progress bar shows a fixed 2.5 seconds, not real progress
+- The button says "Skip" instead of the board's "End Early", because nothing ends early
+
+Revisit when:
+
+- Timed Adventures get their own game rules

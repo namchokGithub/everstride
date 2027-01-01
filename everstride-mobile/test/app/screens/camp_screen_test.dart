@@ -186,7 +186,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(CampScreen), findsNothing);
 
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       expect(find.byType(CampScreen), findsOneWidget);
     }

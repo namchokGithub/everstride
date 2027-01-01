@@ -4,6 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme/cozy_colors.dart';
+import '../../../../app/theme/cozy_text.dart';
+import '../../../../app/ui/cozy_button.dart';
+import '../../../../app/ui/cozy_header.dart';
+import '../../../../app/ui/cozy_notice.dart';
+import '../../../../app/ui/cozy_segmented.dart';
+import '../../../../app/ui/game_art.dart';
+import '../../../../app/ui/scene_scaffold.dart';
 import '../../../../core/errors/result.dart';
 import '../../../../core/metrics/metrics_recorder.dart';
 import '../../../player/domain/repositories/player_repository.dart';
@@ -12,6 +20,8 @@ import '../../../quest/presentation/controllers/quest_controller.dart';
 import '../../domain/adventure_catalog.dart';
 import '../../domain/entities/adventure.dart';
 import '../models/adventure_result.dart';
+import '../widgets/reward_tile.dart';
+import '../widgets/trail_supplies_picker.dart';
 
 class AdventureScreen extends ConsumerStatefulWidget {
   const AdventureScreen({super.key});
@@ -110,8 +120,11 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen> {
               .read(questControllerProvider.notifier)
               .recordAdventureCompletion(),
         );
+        // The scene is decorative, so reduced motion goes straight to the result.
         context.push(
-          '/adventure-result',
+          MediaQuery.disableAnimationsOf(context)
+              ? '/adventure-result'
+              : '/adventure-progress',
           extra: AdventureResult(
             adventureName: _adventure.name,
             difficultyLabel: difficulty.label,
@@ -166,54 +179,25 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen> {
         );
   }
 
-  Future<void> _showInsufficientGoldDialog(int currentGold) => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      icon: Icon(
-        Icons.savings_outlined,
-        color: Theme.of(context).colorScheme.error,
-      ),
-      title: Text(
-        'Not enough Gold',
-        style: TextStyle(color: Theme.of(context).colorScheme.error),
-      ),
-      content: Text(
+  Future<void> _showInsufficientGoldDialog(int currentGold) => showCozyNotice(
+    context,
+    art: GameArt.icGold,
+    title: 'Not enough Gold',
+    message:
         'Trail Supplies cost $_trailSuppliesCost Gold. You have $currentGold.',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Got it'),
-        ),
-      ],
-    ),
   );
 
   Future<void> _showInsufficientEnergyDialog(
     AdventureDifficulty difficulty,
     int currentEnergy,
-  ) {
-    return showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: Icon(Icons.bolt, color: Theme.of(context).colorScheme.error),
-        title: Text(
-          'Not enough Energy',
-          style: TextStyle(color: Theme.of(context).colorScheme.error),
-        ),
-        content: Text(
-          '${_adventure.name} (${difficulty.label}) costs ${difficulty.energyCost} Energy. '
-          'You have $currentEnergy. Walk a little more to earn Energy, then try again.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Got it'),
-          ),
-        ],
-      ),
-    );
-  }
+  ) => showCozyNotice(
+    context,
+    art: GameArt.icEnergy,
+    title: 'Not enough Energy',
+    message:
+        '${_adventure.name} (${difficulty.label}) costs ${difficulty.energyCost} Energy. '
+        'You have $currentEnergy. Walk a little more to earn Energy, then try again.',
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -222,139 +206,101 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen> {
       Ok(:final value) => value,
       _ => null,
     };
-    final currentGold = player?.gold ?? 0;
-    final canAffordSupplies = currentGold >= _trailSuppliesCost;
-    final applySupplies = _useTrailSupplies && canAffordSupplies;
+    final gold = player?.gold;
+    final applySupplies =
+        _useTrailSupplies && gold != null && gold >= _trailSuppliesCost;
     final displayedExp = applySupplies
         ? (difficulty.expReward * _trailSuppliesMultiplier).floor()
         : difficulty.expReward;
     final displayedGold = applySupplies
         ? (difficulty.goldReward * _trailSuppliesMultiplier).floor()
         : difficulty.goldReward;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Adventure')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+    final colors = CozyColors.of(context);
+    final sectionStyle = CozyText.section.copyWith(color: colors.ink);
+
+    return CozyScaffold(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              _adventure.name,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              _adventure.description,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 16),
+            CozyHeader(title: 'Adventure', onBack: () => context.pop()),
+            const SizedBox(height: 12),
             ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: Image.asset(
-                'lib/assets/bg.png',
-                height: 180,
+              borderRadius: BorderRadius.circular(16),
+              child: const ArtImage(
+                GameArt.cardGreenwood,
+                height: 192,
                 fit: BoxFit.cover,
               ),
             ),
-            const SizedBox(height: 24),
-            const Text(
-              'Difficulty',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: _adventure.difficultyOptions
-                  .map(
-                    (option) => ChoiceChip(
-                      label: Text(option.label),
-                      selected: _selectedDifficultyId == option.id,
-                      onSelected: (_) =>
-                          setState(() => _selectedDifficultyId = option.id),
-                    ),
-                  )
-                  .toList(),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Possible Rewards',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Row(
               children: [
-                Expanded(
-                  child: _RewardCard(
-                    icon: Icons.auto_graph,
-                    label: '+$displayedExp EXP',
-                  ),
-                ),
+                const ArtImage.icon(GameArt.icLeaf, size: 48),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _RewardCard(
-                    icon: Icons.monetization_on,
-                    label: '+$displayedGold Gold',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _adventure.name,
+                        style: CozyText.title.copyWith(color: colors.ink),
+                      ),
+                      Text(
+                        _adventure.description,
+                        style: CozyText.body.copyWith(color: colors.ink),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            CheckboxListTile(
-              value: applySupplies,
-              onChanged: canAffordSupplies
-                  ? (value) =>
-                        setState(() => _useTrailSupplies = value ?? false)
-                  : null,
-              controlAffinity: ListTileControlAffinity.leading,
-              contentPadding: EdgeInsets.zero,
-              title: const Text(
-                'Use Trail Supplies (-30 Gold): +50% EXP & Gold this run',
-              ),
-              subtitle: Text(
-                canAffordSupplies
-                    ? 'You have $currentGold Gold'
-                    : 'Need $_trailSuppliesCost Gold — you have $currentGold',
-              ),
+            CozySegmented<String>(
+              options: [
+                for (final option in _adventure.difficultyOptions)
+                  (value: option.id, label: option.label),
+              ],
+              selected: _selectedDifficultyId,
+              onChanged: (id) => setState(() => _selectedDifficultyId = id),
             ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: _isStarting ? null : _startAdventure,
-              icon: _isStarting
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.bolt),
-              label: Text('Start Adventure · ${difficulty.energyCost} Energy'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _RewardCard extends StatelessWidget {
-  const _RewardCard({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Icon(icon, color: Theme.of(context).colorScheme.primary),
+            const SizedBox(height: 20),
+            Text('Rewards', style: sectionStyle),
             const SizedBox(height: 8),
-            Text(label),
+            RewardTiles(exp: displayedExp, gold: displayedGold),
+            const SizedBox(height: 20),
+            Text.rich(
+              TextSpan(
+                text: 'Trail Supplies ',
+                children: [
+                  TextSpan(
+                    text: '(Optional)',
+                    style: CozyText.body.copyWith(color: colors.ink),
+                  ),
+                ],
+              ),
+              style: sectionStyle,
+            ),
+            const SizedBox(height: 8),
+            TrailSuppliesPicker(
+              cost: _trailSuppliesCost,
+              gold: gold,
+              selected: applySupplies,
+              onChanged: (value) => setState(() => _useTrailSupplies = value),
+            ),
+            const SizedBox(height: 24),
+            CozyButton(
+              label: 'Begin · ${difficulty.energyCost} Energy',
+              leading: const ArtImage.icon(
+                GameArt.icEnergy,
+                size: 32,
+                fallbackColor: CozyColors.gold,
+              ),
+              busy: _isStarting,
+              minHeight: 76,
+              onPressed: _startAdventure,
+            ),
           ],
         ),
       ),

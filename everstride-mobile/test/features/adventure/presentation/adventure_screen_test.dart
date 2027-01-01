@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:everstride/core/errors/result.dart';
 import 'package:everstride/features/adventure/presentation/models/adventure_result.dart';
+import 'package:everstride/features/adventure/presentation/screens/adventure_progress_screen.dart';
 import 'package:everstride/features/adventure/presentation/screens/adventure_result_screen.dart';
 import 'package:everstride/features/adventure/presentation/screens/adventure_screen.dart';
+import 'package:everstride/features/adventure/presentation/widgets/trail_supplies_picker.dart';
 import 'package:everstride/features/player/domain/repositories/player_repository.dart';
 import 'package:everstride/features/player/presentation/controllers/player_controller.dart';
 import 'package:everstride/features/quest/domain/entities/quest_instance.dart';
@@ -22,6 +24,9 @@ const _player = PlayerState(
 );
 
 class _SuccessfulPlayerController extends PlayerController {
+  _SuccessfulPlayerController([this._start = _player]);
+
+  final PlayerState _start;
   var lastEnergyCost = 0;
   var lastExpReward = 0;
   var lastGoldReward = 0;
@@ -29,7 +34,7 @@ class _SuccessfulPlayerController extends PlayerController {
   PlayerState? lastPlayerAfter;
 
   @override
-  AsyncValue<Result<PlayerState>>? build() => const AsyncData(Ok(_player));
+  AsyncValue<Result<PlayerState>>? build() => AsyncData(Ok(_start));
 
   @override
   Future<Result<PlayerState>> spendOnAdventure({
@@ -45,10 +50,10 @@ class _SuccessfulPlayerController extends PlayerController {
     lastExpReward = expReward;
     lastGoldReward = goldReward;
     lastAdditionalGoldCost = additionalGoldCost;
-    final playerAfter = _player.copyWith(
-      energy: _player.energy - energyCost,
+    final playerAfter = _start.copyWith(
+      energy: _start.energy - energyCost,
       exp: expReward,
-      gold: _player.gold - additionalGoldCost + goldReward,
+      gold: _start.gold - additionalGoldCost + goldReward,
     );
     lastPlayerAfter = playerAfter;
     return Ok(playerAfter);
@@ -122,13 +127,26 @@ class _NoOpQuestController extends QuestController {
   Future<void> recordAdventureCompletion() async {}
 }
 
-Widget _harness(ProviderContainer container) {
+final _suppliesTiles = find.descendant(
+  of: find.byType(TrailSuppliesPicker),
+  matching: find.byType(InkWell),
+);
+
+Widget _harness(
+  ProviderContainer container, {
+  MediaQueryData Function(MediaQueryData)? media,
+}) {
   final router = GoRouter(
     initialLocation: '/adventure',
     routes: [
       GoRoute(
         path: '/adventure',
         builder: (context, state) => const AdventureScreen(),
+      ),
+      GoRoute(
+        path: '/adventure-progress',
+        builder: (context, state) =>
+            AdventureProgressScreen(result: state.extra as AdventureResult),
       ),
       GoRoute(
         path: '/adventure-result',
@@ -139,7 +157,13 @@ Widget _harness(ProviderContainer container) {
   );
   return UncontrolledProviderScope(
     container: container,
-    child: MaterialApp.router(routerConfig: router),
+    child: MaterialApp.router(
+      routerConfig: router,
+      builder: (context, child) {
+        final data = MediaQuery.of(context);
+        return MediaQuery(data: media?.call(data) ?? data, child: child!);
+      },
+    ),
   );
 }
 
@@ -159,12 +183,12 @@ void main() {
 
       await tester.pumpWidget(_harness(container));
 
-      expect(find.text('Start Adventure · 10 Energy'), findsOneWidget);
+      expect(find.text('Begin · 10 Energy'), findsOneWidget);
       await tester.tap(find.text('Normal'));
       await tester.pump();
-      expect(find.text('Start Adventure · 20 Energy'), findsOneWidget);
-      expect(find.text('+55 EXP'), findsOneWidget);
-      expect(find.text('+22 Gold'), findsOneWidget);
+      expect(find.text('Begin · 20 Energy'), findsOneWidget);
+      expect(find.text('55'), findsOneWidget);
+      expect(find.text('22'), findsOneWidget);
     },
   );
 
@@ -185,7 +209,7 @@ void main() {
       await tester.tap(find.text('Normal'));
       await tester.pump();
 
-      final startButton = find.text('Start Adventure · 20 Energy');
+      final startButton = find.text('Begin · 20 Energy');
       await tester.ensureVisible(startButton);
       await tester.tap(startButton);
       await tester.pumpAndSettle();
@@ -198,8 +222,8 @@ void main() {
       expect(controller.lastGoldReward, 22);
       expect(controller.lastAdditionalGoldCost, 0);
       expect(find.byType(AdventureResultScreen), findsOneWidget);
-      expect(find.text('Adventure Complete!'), findsOneWidget);
-      expect(find.text('Trail Supplies'), findsNothing);
+      expect(find.text('Adventure\nComplete!'), findsOneWidget);
+      expect(find.textContaining('Trail Supplies:'), findsNothing);
     },
   );
 
@@ -216,7 +240,7 @@ void main() {
 
       await tester.pumpWidget(_harness(container));
 
-      final startButton = find.text('Start Adventure · 10 Energy');
+      final startButton = find.text('Begin · 10 Energy');
       await tester.ensureVisible(startButton);
       await tester.tap(startButton);
       await tester.pumpAndSettle();
@@ -227,9 +251,7 @@ void main() {
     },
   );
 
-  testWidgets('rapid Start Adventure taps resolve at most once', (
-    tester,
-  ) async {
+  testWidgets('rapid Begin taps resolve at most once', (tester) async {
     final container = ProviderContainer(
       overrides: [
         playerControllerProvider.overrideWith(_DelayedPlayerController.new),
@@ -240,7 +262,7 @@ void main() {
 
     await tester.pumpWidget(_harness(container));
 
-    final startButton = find.text('Start Adventure · 10 Energy');
+    final startButton = find.text('Begin · 10 Energy');
     await tester.ensureVisible(startButton);
     await tester.tap(startButton);
     await tester.tap(startButton);
@@ -267,15 +289,13 @@ void main() {
       );
       addTearDown(container.dispose);
       await tester.pumpWidget(_harness(container));
-      final supplies = find.text(
-        'Use Trail Supplies (-30 Gold): +50% EXP & Gold this run',
-      );
+      final supplies = find.byType(TrailSuppliesPicker);
       await tester.ensureVisible(supplies);
-      await tester.tap(supplies);
+      await tester.tap(_suppliesTiles);
       await tester.pump();
-      expect(find.text('+37 EXP'), findsOneWidget);
-      expect(find.text('+15 Gold'), findsOneWidget);
-      final start = find.text('Start Adventure · 10 Energy');
+      expect(find.text('37'), findsOneWidget);
+      expect(find.text('15'), findsOneWidget);
+      final start = find.text('Begin · 10 Energy');
       await tester.ensureVisible(start);
       await tester.tap(start);
       await tester.pumpAndSettle();
@@ -284,8 +304,7 @@ void main() {
       ) as _SuccessfulPlayerController;
       expect(controller.lastAdditionalGoldCost, 30);
       expect(controller.lastPlayerAfter?.gold, 35);
-      expect(find.text('Trail Supplies'), findsOneWidget);
-      expect(find.text('-30'), findsOneWidget);
+      expect(find.text('Trail Supplies: -30 Gold'), findsOneWidget);
     },
   );
 
@@ -298,22 +317,22 @@ void main() {
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(_harness(container));
-    final supplies = find.text(
-      'Use Trail Supplies (-30 Gold): +50% EXP & Gold this run',
-    );
+    final supplies = find.byType(TrailSuppliesPicker);
     await tester.ensureVisible(supplies);
-    await tester.tap(supplies);
-    final start = find.text('Start Adventure · 10 Energy');
+    await tester.tap(_suppliesTiles);
+    final start = find.text('Begin · 10 Energy');
     await tester.ensureVisible(start);
     await tester.tap(start);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value,
+      tester
+          .widget<TrailSuppliesPicker>(find.byType(TrailSuppliesPicker))
+          .selected,
       isFalse,
     );
-    expect(find.text('+25 EXP'), findsOneWidget);
+    expect(find.text('25'), findsOneWidget);
   });
 
   testWidgets('Trail Supplies is disabled when Gold is insufficient', (
@@ -327,8 +346,153 @@ void main() {
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(_harness(container));
-    final tile = tester.widget<CheckboxListTile>(find.byType(CheckboxListTile));
-    expect(tile.onChanged, isNull);
-    expect(find.text('Need 30 Gold — you have 10'), findsOneWidget);
+    await tester.ensureVisible(_suppliesTiles);
+    await tester.tap(_suppliesTiles);
+    await tester.pump();
+    expect(find.text('Need 30 Gold. You have 10.'), findsOneWidget);
+    expect(find.text('25'), findsOneWidget);
   });
+
+  ProviderContainer successContainer({PlayerState player = _player}) {
+    final container = ProviderContainer(
+      overrides: [
+        playerControllerProvider.overrideWith(
+          () => _SuccessfulPlayerController(player),
+        ),
+        questControllerProvider.overrideWith(_NoOpQuestController.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  Future<void> begin(WidgetTester tester, int energy) async {
+    final button = find.text('Begin · $energy Energy');
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+  }
+
+  testWidgets('Hard with Trail Supplies shows 135 EXP and 54 Gold', (
+    tester,
+  ) async {
+    final container = successContainer(player: _player.copyWith(energy: 30));
+    await tester.pumpWidget(_harness(container));
+    await tester.tap(find.text('Hard'));
+    await tester.ensureVisible(_suppliesTiles);
+    await tester.tap(_suppliesTiles);
+    await tester.pump();
+    expect(find.text('135'), findsOneWidget);
+    expect(find.text('54'), findsOneWidget);
+
+    await begin(tester, 30);
+    await tester.pumpAndSettle();
+    expect(find.byType(AdventureResultScreen), findsOneWidget);
+    expect(find.text('135'), findsOneWidget);
+    expect(find.text('54'), findsOneWidget);
+  });
+
+  testWidgets('progress shows Energy after the spend, then the result', (
+    tester,
+  ) async {
+    final container = successContainer();
+    await tester.pumpWidget(_harness(container));
+    await begin(tester, 10);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(AdventureProgressScreen), findsOneWidget);
+    expect(find.byType(AdventureResultScreen), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(AdventureProgressScreen),
+        matching: find.text('10'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.pumpAndSettle();
+    expect(find.byType(AdventureResultScreen), findsOneWidget);
+  });
+
+  testWidgets('Skip, back, and the timer together open one result', (
+    tester,
+  ) async {
+    final container = successContainer();
+    await tester.pumpWidget(_harness(container));
+    await begin(tester, 10);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.tap(find.text('Skip'));
+    await tester.tap(find.byTooltip('Skip to result'), warnIfMissed: false);
+    await tester.binding.handlePopRoute();
+    await tester.pump(AdventureProgressScreen.duration);
+    await tester.pumpAndSettle();
+    expect(find.byType(AdventureResultScreen), findsOneWidget);
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AdventureResultScreen), findsNothing);
+    expect(find.byType(AdventureScreen), findsOneWidget);
+  });
+
+  testWidgets('system back during progress opens the result', (tester) async {
+    final container = successContainer();
+    await tester.pumpWidget(_harness(container));
+    await begin(tester, 10);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(AdventureResultScreen), findsOneWidget);
+  });
+
+  testWidgets('reduced motion goes straight to the result', (tester) async {
+    final container = successContainer();
+    await tester.pumpWidget(
+      _harness(
+        container,
+        media: (data) => data.copyWith(disableAnimations: true),
+      ),
+    );
+    await begin(tester, 10);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(AdventureProgressScreen), findsNothing);
+    expect(
+      find.byType(AdventureResultScreen, skipOffstage: false),
+      findsOneWidget,
+    );
+    await tester.pumpAndSettle();
+  });
+
+  for (final (size, scale) in [
+    (const Size(360, 640), 2.0),
+    (const Size(640, 360), 1.0),
+  ]) {
+    testWidgets('the flow fits $size at ${scale}x text', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final container = successContainer();
+      await tester.pumpWidget(
+        _harness(
+          container,
+          media: (data) => data.copyWith(textScaler: TextScaler.linear(scale)),
+        ),
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await tester.ensureVisible(_suppliesTiles);
+      await tester.tap(_suppliesTiles);
+      await tester.pump();
+      await begin(tester, 10);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(AdventureProgressScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+      expect(find.byType(AdventureResultScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

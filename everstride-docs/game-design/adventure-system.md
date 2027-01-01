@@ -74,7 +74,10 @@ instant-resolution loop.
 ### Explicitly excluded
 
 - Additional trails, regions, unlock chains, or procedural adventures.
-- Timers, real-time travel, background completion, or an in-progress screen.
+- Timers, real-time travel, background completion, or an in-progress state.
+  Since Phase 8 the app plays a short exploring scene after the run has already
+  resolved and saved. The scene is presentation only. Skipping it or closing the
+  app changes nothing.
 - Failure chance, combat, damage, health, enemies, skills, or equipment.
 - Items, loot tables, chests, rarity, inventory, or consumables.
 - Daily quests or quest-linked Adventure objectives.

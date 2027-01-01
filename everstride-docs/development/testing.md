@@ -224,3 +224,6 @@ storage.
    by 5 once. Use a signed-out device, because Cloud Backup uploads test steps too.
 4. Open Adventure, Journal, Character, and Settings from Camp. Back returns to Camp.
 5. On a fresh install, both **Continue** and **Not now** reach Camp.
+6. Begin an Adventure, then close the app during the exploring scene and reopen it.
+   Energy is spent once, and the EXP and Gold are present.
+7. Turn on **Remove animations** in Android settings. Begin goes straight to the result.

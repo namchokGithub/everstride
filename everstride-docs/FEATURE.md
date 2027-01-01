@@ -28,7 +28,7 @@ Rules: [Energy system](game-design/energy-system.md)
 
 ## Adventures
 
-There is one Adventure, Greenwood Trail. It resolves immediately and shows a result screen.
+There is one Adventure, Greenwood Trail. It resolves and saves immediately. A short exploring scene, which the player can skip, leads to the result screen.
 
 | Difficulty | Energy cost | EXP | Gold |
 | ---------- | ----------- | --- | ---- |

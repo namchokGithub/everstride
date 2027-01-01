@@ -1,6 +1,6 @@
 # Phase 8: Cozy fantasy UI redesign plan
 
-> **Status: In progress.** PRs 1 to 3 are implemented. Start each later PR only when the
+> **Status: In progress.** PRs 1 to 4 are implemented. Start each later PR only when the
 > user asks for it.
 >
 > **For agentic workers:** Use superpowers:executing-plans or
@@ -287,15 +287,15 @@ shell and home tests.
 `router.dart`. Create `adventure_progress_screen.dart`. Update the Adventure tests,
 `adventure-system.md`, and `DECISIONS.md`.
 
-- [ ] Rebuild the Adventure screen. Keep `_startAdventure` and its double-tap guard.
-- [ ] Build the supply tiles as one control. When Gold is below 30, disable it and
+- [x] Rebuild the Adventure screen. Keep `_startAdventure` and its double-tap guard.
+- [x] Build the supply tiles as one control. When Gold is below 30, disable it and
       say how much is needed.
-- [ ] After the spend succeeds, open the progress screen with the finished
+- [x] After the spend succeeds, open the progress screen with the finished
       `AdventureResult`. The screen never grants anything.
-- [ ] The timer, **Skip**, and the back button all lead to the result once.
+- [x] The timer, **Skip**, and the back button all lead to the result once.
       Reduced motion goes straight to the result.
-- [ ] Rebuild the result screen. Show the Gold spent on supplies when it applies.
-- [ ] Unit: tapping **Skip** as the timer ends opens one result. Rapid **Begin**
+- [x] Rebuild the result screen. Show the Gold spent on supplies when it applies.
+- [x] Unit: tapping **Skip** as the timer ends opens one result. Rapid **Begin**
       taps spend once. Hard with supplies shows 135 EXP and 54 Gold.
 - [ ] Live: close the app during the progress screen and reopen it. Energy is spent
       once and the rewards are present.

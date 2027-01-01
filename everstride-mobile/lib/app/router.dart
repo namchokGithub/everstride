@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/adventure/presentation/models/adventure_result.dart';
+import '../features/adventure/presentation/screens/adventure_progress_screen.dart';
 import '../features/adventure/presentation/screens/adventure_result_screen.dart';
 import '../features/adventure/presentation/screens/adventure_screen.dart';
 import '../features/auth/presentation/screens/auth_screen.dart';
@@ -42,6 +43,11 @@ GoRouter createRouter({String initialLocation = '/splash'}) => GoRouter(
         GoRoute(
           path: '/adventure',
           builder: (context, state) => const AdventureScreen(),
+        ),
+        GoRoute(
+          path: '/adventure-progress',
+          builder: (context, state) =>
+              AdventureProgressScreen(result: state.extra as AdventureResult),
         ),
         GoRoute(
           path: '/adventure-result',

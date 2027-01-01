@@ -18,6 +18,7 @@ import '../theme/cozy_text.dart';
 import '../ui/cozy_button.dart';
 import '../ui/cozy_panel.dart';
 import '../ui/cozy_progress_bar.dart';
+import '../ui/fill_scroll_view.dart';
 import '../ui/game_art.dart';
 import '../ui/scene_scaffold.dart';
 import '../ui/stat_pill.dart';
@@ -96,48 +97,38 @@ class _CampScreenState extends ConsumerState<CampScreen> {
   @override
   Widget build(BuildContext context) => SceneScaffold(
     scene: GameArt.sceneCamp,
-    child: LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: (constraints.maxHeight - 20).clamp(0, double.infinity),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Column(
-                children: [
-                  _StatusBar(),
-                  SizedBox(height: 12),
-                  _StepsArea(),
-                  SizedBox(height: 24),
-                ],
-              ),
-              Column(
-                children: [
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 322),
-                    child: CozyButton(
-                      label: 'Adventure',
-                      leading: const ArtImage.icon(
-                        GameArt.icCompass,
-                        size: 44,
-                        fallbackColor: CozyColors.gold,
-                      ),
-                      showChevron: true,
-                      minHeight: 80,
-                      onPressed: () => context.push('/adventure'),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  const _CampNavigation(),
-                ],
-              ),
-            ],
-          ),
+    child: FillScrollView(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+      children: [
+        const Column(
+          children: [
+            _StatusBar(),
+            SizedBox(height: 12),
+            _StepsArea(),
+            SizedBox(height: 24),
+          ],
         ),
-      ),
+        Column(
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 322),
+              child: CozyButton(
+                label: 'Adventure',
+                leading: const ArtImage.icon(
+                  GameArt.icCompass,
+                  size: 44,
+                  fallbackColor: CozyColors.gold,
+                ),
+                showChevron: true,
+                minHeight: 80,
+                onPressed: () => context.push('/adventure'),
+              ),
+            ),
+            const SizedBox(height: 24),
+            const _CampNavigation(),
+          ],
+        ),
+      ],
     ),
   );
 }
