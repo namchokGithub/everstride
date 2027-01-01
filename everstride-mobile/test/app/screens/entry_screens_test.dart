@@ -2,10 +2,8 @@ import 'package:everstride/app/screens/onboarding_screen.dart';
 import 'package:everstride/app/screens/permission_screen.dart';
 import 'package:everstride/app/screens/splash_screen.dart';
 import 'package:everstride/app/theme/app_theme.dart';
-import 'package:everstride/core/errors/result.dart';
 import 'package:everstride/features/health/data/repositories/health_repository_impl.dart';
 import 'package:everstride/features/settings/data/repositories/app_settings_repository_impl.dart';
-import 'package:everstride/features/settings/domain/repositories/app_settings_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,30 +11,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../support/camp_fakes.dart';
 
-class _FakeSettings implements AppSettingsRepository {
-  bool completed = false;
-
-  @override
-  Future<Result<bool>> getOnboardingCompleted() async => Ok(completed);
-  @override
-  Future<Result<bool>> setOnboardingCompleted(bool value) async {
-    completed = value;
-    return const Ok(true);
-  }
-
-  @override
-  Future<Result<String?>> getLinkedCloudUserId() async => const Ok(null);
-  @override
-  Future<Result<bool>> setLinkedCloudUserId(String? userId) async =>
-      const Ok(true);
-}
-
 void main() {
-  late _FakeSettings settings;
+  late FakeSettingsRepository settings;
   late FakeHealthRepository health;
 
   setUp(() {
-    settings = _FakeSettings();
+    settings = FakeSettingsRepository();
     health = FakeHealthRepository(granted: false);
   });
 

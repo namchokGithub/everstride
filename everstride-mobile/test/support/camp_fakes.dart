@@ -7,6 +7,8 @@ import 'package:everstride/features/player/domain/repositories/player_repository
 import 'package:everstride/features/player/presentation/controllers/player_controller.dart';
 import 'package:everstride/features/quest/domain/entities/quest_instance.dart';
 import 'package:everstride/features/quest/presentation/controllers/quest_controller.dart';
+import 'package:everstride/features/settings/domain/entities/display_settings.dart';
+import 'package:everstride/features/settings/domain/repositories/app_settings_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class FakeHealthRepository implements HealthRepository {
@@ -84,4 +86,42 @@ class FakeQuestController extends QuestController {
 class FakeCloudSyncController extends PlayerCloudSyncController {
   @override
   CloudBackupStatus build() => const CloudBackupStatus.unavailable();
+}
+
+class FakeSettingsRepository implements AppSettingsRepository {
+  bool completed = false;
+  String? linkedUserId;
+  DisplaySettings display = const DisplaySettings();
+  bool failWrites = false;
+
+  @override
+  Future<Result<bool>> getOnboardingCompleted() async => Ok(completed);
+  @override
+  Future<Result<bool>> setOnboardingCompleted(bool value) async {
+    completed = value;
+    return const Ok(true);
+  }
+
+  @override
+  Future<Result<String?>> getLinkedCloudUserId() async => Ok(linkedUserId);
+  @override
+  Future<Result<bool>> setLinkedCloudUserId(String? userId) async {
+    linkedUserId = userId;
+    return const Ok(true);
+  }
+
+  @override
+  Future<Result<DisplaySettings>> getDisplaySettings() async => Ok(display);
+  @override
+  Future<Result<bool>> setDailyStepGoal(int goal) =>
+      _write(display.copyWith(dailyStepGoal: goal));
+  @override
+  Future<Result<bool>> setThemeMode(AppThemeMode mode) =>
+      _write(display.copyWith(themeMode: mode));
+
+  Future<Result<bool>> _write(DisplaySettings value) async {
+    if (failWrites) return const Err(Failure('Not saved'));
+    display = value;
+    return const Ok(true);
+  }
 }

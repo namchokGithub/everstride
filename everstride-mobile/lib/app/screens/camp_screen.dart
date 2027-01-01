@@ -13,6 +13,7 @@ import '../../features/health/presentation/controllers/health_sync_controller.da
 import '../../features/health/presentation/controllers/steps_controller.dart';
 import '../../features/player/domain/repositories/player_repository.dart';
 import '../../features/player/presentation/controllers/player_controller.dart';
+import '../../features/settings/presentation/controllers/display_settings_controller.dart';
 import '../theme/cozy_colors.dart';
 import '../theme/cozy_text.dart';
 import '../ui/cozy_button.dart';
@@ -22,8 +23,6 @@ import '../ui/fill_scroll_view.dart';
 import '../ui/game_art.dart';
 import '../ui/scene_scaffold.dart';
 import '../ui/stat_pill.dart';
-
-const _dailyStepGoal = 10000;
 
 /// Player state once it has loaded, otherwise null.
 final _loadedPlayerProvider = Provider<PlayerState?>(
@@ -346,7 +345,9 @@ class _StepCounter extends ConsumerWidget {
     };
     final canSync = ref.watch(_canSyncProvider) && !syncing;
     final count = steps == null ? '-' : formatThousands(steps);
-    final goal = formatThousands(_dailyStepGoal);
+    final goal = ref.watch(
+      displaySettingsProvider.select((settings) => settings.dailyStepGoal),
+    );
     final white = CozyColors.onPrimary;
 
     return DecoratedBox(
@@ -405,7 +406,7 @@ class _StepCounter extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      '/ $goal steps',
+                      '/ ${formatThousands(goal)} steps',
                       style: CozyText.body.copyWith(
                         color: white,
                         shadows: _shadow,
@@ -415,7 +416,7 @@ class _StepCounter extends ConsumerWidget {
                     SizedBox(
                       width: 226,
                       child: CozyProgressBar(
-                        value: (steps ?? 0) / _dailyStepGoal,
+                        value: (steps ?? 0) / goal,
                         semanticLabel: 'Daily step goal',
                         height: 20,
                       ),

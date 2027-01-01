@@ -230,6 +230,10 @@ storage.
 8. In Journal, claim a ready Quest. Its **Claim** button becomes a gold check.
 9. On a second device, sign in to an account that has a backup. **Review** in
    Settings offers Restore, Replace, and Cancel. Choose Restore.
+10. In Settings, change **Goals** and **Appearance**, then close and reopen the app.
+    Both choices are kept, and Camp shows the new goal.
+11. Install this build over one from before Goals and Appearance (`schemaVersion` 8).
+    Level, EXP, Energy, Gold, Quests, and the linked account are unchanged.
 
 Steps in the older sections above use the previous names: Home is now Camp, and
 Menu is now Settings, opened with the gear on Camp.

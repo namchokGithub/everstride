@@ -8,6 +8,8 @@ import 'package:everstride/features/health/presentation/controllers/health_sync_
 import 'package:everstride/features/journal/presentation/screens/journal_screen.dart';
 import 'package:everstride/features/player/presentation/controllers/player_controller.dart';
 import 'package:everstride/features/quest/presentation/controllers/quest_controller.dart';
+import 'package:everstride/features/settings/data/repositories/app_settings_repository_impl.dart';
+import 'package:everstride/features/settings/domain/entities/display_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,12 +40,14 @@ void main() {
   late FakeHealthSyncController sync;
   late FakePlayerController player;
   late _ListeningCloudSync cloud;
+  late FakeSettingsRepository settings;
 
   setUp(() {
     health = FakeHealthRepository();
     sync = FakeHealthSyncController();
     player = FakePlayerController();
     cloud = _ListeningCloudSync();
+    settings = FakeSettingsRepository();
   });
 
   Future<ProviderContainer> pumpCamp(
@@ -53,6 +57,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         healthRepositoryProvider.overrideWithValue(health),
+        appSettingsRepositoryProvider.overrideWithValue(settings),
         healthSyncControllerProvider.overrideWith(() => sync),
         playerControllerProvider.overrideWith(() => player),
         questControllerProvider.overrideWith(FakeQuestController.new),
@@ -103,6 +108,18 @@ void main() {
     expect(find.text('Lv. 2'), findsOneWidget);
     expect(find.bySemanticsLabel('Energy: 143'), findsOneWidget);
     expect(find.bySemanticsLabel('Gold: 71'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('shows the saved step goal', (tester) async {
+    settings.display = const DisplaySettings(dailyStepGoal: 6840);
+    final semantics = tester.ensureSemantics();
+    await pumpCamp(tester);
+    expect(find.text('/ 6,840 steps'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.text('/ 6,840 steps')).value,
+      contains('50%'),
+    );
     semantics.dispose();
   });
 

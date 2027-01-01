@@ -65,6 +65,12 @@ Rules: [Daily Quests](game-design/quests.md)
 
 Rules: [Player progression](game-design/progression.md)
 
+## Settings
+
+- **Goals:** a daily step goal from 1,000 to 50,000. It changes only the progress bar on Camp, not Energy or rewards.
+- **Appearance:** System, Light, or Dark. Scenes such as Camp always use daylight colors.
+- Both settings stay on the device and are not part of Cloud Backup.
+
 ## Cloud Backup
 
 - Optional email and password account through Supabase. The game is fully playable locally without one.

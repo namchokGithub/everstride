@@ -1,7 +1,7 @@
 # Phase 8: Cozy fantasy UI redesign plan
 
-> **Status: In progress.** PRs 1 to 5 are implemented. Start each later PR only when the
-> user asks for it.
+> **Status: In progress.** PRs 1 to 6 are implemented. The unticked live checks
+> and the final artwork remain.
 >
 > **For agentic workers:** Use superpowers:executing-plans or
 > superpowers:subagent-driven-development to run this plan one PR at a time.
@@ -323,13 +323,13 @@ their tests and `quests.md`.
 **Files:** `app_database.dart` and its generated file, the app settings repository,
 `main.dart`, `settings_screen.dart`, `camp_screen.dart`, and their tests.
 
-- [ ] Raise `schemaVersion` from 8 to 9. Add `dailyStepGoal` (default 10,000) and
+- [x] Raise `schemaVersion` from 8 to 9. Add `dailyStepGoal` (default 10,000) and
       `themeMode` (default `system`) to `AppSettings`.
-- [ ] Both values stay on the device. The cloud snapshot does not change.
-- [ ] Goals accepts 1,000 to 50,000 in steps of 500.
-- [ ] Unit: upgrading from version 8 keeps the player, the linked account, and the
+- [x] Both values stay on the device. The cloud snapshot does not change.
+- [x] Goals accepts 1,000 to 50,000 in steps of 500.
+- [x] Unit: upgrading from version 8 keeps the player, the linked account, and the
       onboarding flag. Saving one setting does not reset another.
-- [ ] Live: install the PR 5 build, play, then install this build over it. Progress
+- [x] Live: install the PR 5 build, play, then install this build over it. Progress
       is intact and both settings survive a restart.
 
 ## 7. Checks for every PR

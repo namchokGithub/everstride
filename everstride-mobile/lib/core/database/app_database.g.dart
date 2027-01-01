@@ -844,11 +844,37 @@ class $AppSettingsTable extends AppSettings
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _dailyStepGoalMeta = const VerificationMeta(
+    'dailyStepGoal',
+  );
+  @override
+  late final GeneratedColumn<int> dailyStepGoal = GeneratedColumn<int>(
+    'daily_step_goal',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(10000),
+  );
+  static const VerificationMeta _themeModeMeta = const VerificationMeta(
+    'themeMode',
+  );
+  @override
+  late final GeneratedColumn<String> themeMode = GeneratedColumn<String>(
+    'theme_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('system'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
     onboardingCompleted,
     linkedCloudUserId,
+    dailyStepGoal,
+    themeMode,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -883,6 +909,21 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('daily_step_goal')) {
+      context.handle(
+        _dailyStepGoalMeta,
+        dailyStepGoal.isAcceptableOrUnknown(
+          data['daily_step_goal']!,
+          _dailyStepGoalMeta,
+        ),
+      );
+    }
+    if (data.containsKey('theme_mode')) {
+      context.handle(
+        _themeModeMeta,
+        themeMode.isAcceptableOrUnknown(data['theme_mode']!, _themeModeMeta),
+      );
+    }
     return context;
   }
 
@@ -904,6 +945,14 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}linked_cloud_user_id'],
       ),
+      dailyStepGoal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}daily_step_goal'],
+      )!,
+      themeMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}theme_mode'],
+      )!,
     );
   }
 
@@ -917,10 +966,16 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   final int id;
   final bool onboardingCompleted;
   final String? linkedCloudUserId;
+  final int dailyStepGoal;
+
+  /// An `AppThemeMode` name.
+  final String themeMode;
   const AppSetting({
     required this.id,
     required this.onboardingCompleted,
     this.linkedCloudUserId,
+    required this.dailyStepGoal,
+    required this.themeMode,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -930,6 +985,8 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     if (!nullToAbsent || linkedCloudUserId != null) {
       map['linked_cloud_user_id'] = Variable<String>(linkedCloudUserId);
     }
+    map['daily_step_goal'] = Variable<int>(dailyStepGoal);
+    map['theme_mode'] = Variable<String>(themeMode);
     return map;
   }
 
@@ -940,6 +997,8 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       linkedCloudUserId: linkedCloudUserId == null && nullToAbsent
           ? const Value.absent()
           : Value(linkedCloudUserId),
+      dailyStepGoal: Value(dailyStepGoal),
+      themeMode: Value(themeMode),
     );
   }
 
@@ -956,6 +1015,8 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       linkedCloudUserId: serializer.fromJson<String?>(
         json['linkedCloudUserId'],
       ),
+      dailyStepGoal: serializer.fromJson<int>(json['dailyStepGoal']),
+      themeMode: serializer.fromJson<String>(json['themeMode']),
     );
   }
   @override
@@ -965,6 +1026,8 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       'id': serializer.toJson<int>(id),
       'onboardingCompleted': serializer.toJson<bool>(onboardingCompleted),
       'linkedCloudUserId': serializer.toJson<String?>(linkedCloudUserId),
+      'dailyStepGoal': serializer.toJson<int>(dailyStepGoal),
+      'themeMode': serializer.toJson<String>(themeMode),
     };
   }
 
@@ -972,12 +1035,16 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     int? id,
     bool? onboardingCompleted,
     Value<String?> linkedCloudUserId = const Value.absent(),
+    int? dailyStepGoal,
+    String? themeMode,
   }) => AppSetting(
     id: id ?? this.id,
     onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
     linkedCloudUserId: linkedCloudUserId.present
         ? linkedCloudUserId.value
         : this.linkedCloudUserId,
+    dailyStepGoal: dailyStepGoal ?? this.dailyStepGoal,
+    themeMode: themeMode ?? this.themeMode,
   );
   AppSetting copyWithCompanion(AppSettingsCompanion data) {
     return AppSetting(
@@ -988,6 +1055,10 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       linkedCloudUserId: data.linkedCloudUserId.present
           ? data.linkedCloudUserId.value
           : this.linkedCloudUserId,
+      dailyStepGoal: data.dailyStepGoal.present
+          ? data.dailyStepGoal.value
+          : this.dailyStepGoal,
+      themeMode: data.themeMode.present ? data.themeMode.value : this.themeMode,
     );
   }
 
@@ -996,46 +1067,66 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     return (StringBuffer('AppSetting(')
           ..write('id: $id, ')
           ..write('onboardingCompleted: $onboardingCompleted, ')
-          ..write('linkedCloudUserId: $linkedCloudUserId')
+          ..write('linkedCloudUserId: $linkedCloudUserId, ')
+          ..write('dailyStepGoal: $dailyStepGoal, ')
+          ..write('themeMode: $themeMode')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, onboardingCompleted, linkedCloudUserId);
+  int get hashCode => Object.hash(
+    id,
+    onboardingCompleted,
+    linkedCloudUserId,
+    dailyStepGoal,
+    themeMode,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is AppSetting &&
           other.id == this.id &&
           other.onboardingCompleted == this.onboardingCompleted &&
-          other.linkedCloudUserId == this.linkedCloudUserId);
+          other.linkedCloudUserId == this.linkedCloudUserId &&
+          other.dailyStepGoal == this.dailyStepGoal &&
+          other.themeMode == this.themeMode);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   final Value<int> id;
   final Value<bool> onboardingCompleted;
   final Value<String?> linkedCloudUserId;
+  final Value<int> dailyStepGoal;
+  final Value<String> themeMode;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.onboardingCompleted = const Value.absent(),
     this.linkedCloudUserId = const Value.absent(),
+    this.dailyStepGoal = const Value.absent(),
+    this.themeMode = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
     this.onboardingCompleted = const Value.absent(),
     this.linkedCloudUserId = const Value.absent(),
+    this.dailyStepGoal = const Value.absent(),
+    this.themeMode = const Value.absent(),
   });
   static Insertable<AppSetting> custom({
     Expression<int>? id,
     Expression<bool>? onboardingCompleted,
     Expression<String>? linkedCloudUserId,
+    Expression<int>? dailyStepGoal,
+    Expression<String>? themeMode,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (onboardingCompleted != null)
         'onboarding_completed': onboardingCompleted,
       if (linkedCloudUserId != null) 'linked_cloud_user_id': linkedCloudUserId,
+      if (dailyStepGoal != null) 'daily_step_goal': dailyStepGoal,
+      if (themeMode != null) 'theme_mode': themeMode,
     });
   }
 
@@ -1043,11 +1134,15 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Value<int>? id,
     Value<bool>? onboardingCompleted,
     Value<String?>? linkedCloudUserId,
+    Value<int>? dailyStepGoal,
+    Value<String>? themeMode,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       linkedCloudUserId: linkedCloudUserId ?? this.linkedCloudUserId,
+      dailyStepGoal: dailyStepGoal ?? this.dailyStepGoal,
+      themeMode: themeMode ?? this.themeMode,
     );
   }
 
@@ -1063,6 +1158,12 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     if (linkedCloudUserId.present) {
       map['linked_cloud_user_id'] = Variable<String>(linkedCloudUserId.value);
     }
+    if (dailyStepGoal.present) {
+      map['daily_step_goal'] = Variable<int>(dailyStepGoal.value);
+    }
+    if (themeMode.present) {
+      map['theme_mode'] = Variable<String>(themeMode.value);
+    }
     return map;
   }
 
@@ -1071,7 +1172,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     return (StringBuffer('AppSettingsCompanion(')
           ..write('id: $id, ')
           ..write('onboardingCompleted: $onboardingCompleted, ')
-          ..write('linkedCloudUserId: $linkedCloudUserId')
+          ..write('linkedCloudUserId: $linkedCloudUserId, ')
+          ..write('dailyStepGoal: $dailyStepGoal, ')
+          ..write('themeMode: $themeMode')
           ..write(')'))
         .toString();
   }
@@ -2724,12 +2827,16 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<int> id,
       Value<bool> onboardingCompleted,
       Value<String?> linkedCloudUserId,
+      Value<int> dailyStepGoal,
+      Value<String> themeMode,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
       Value<int> id,
       Value<bool> onboardingCompleted,
       Value<String?> linkedCloudUserId,
+      Value<int> dailyStepGoal,
+      Value<String> themeMode,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -2753,6 +2860,16 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<String> get linkedCloudUserId => $composableBuilder(
     column: $table.linkedCloudUserId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dailyStepGoal => $composableBuilder(
+    column: $table.dailyStepGoal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get themeMode => $composableBuilder(
+    column: $table.themeMode,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2780,6 +2897,16 @@ class $$AppSettingsTableOrderingComposer
     column: $table.linkedCloudUserId,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get dailyStepGoal => $composableBuilder(
+    column: $table.dailyStepGoal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get themeMode => $composableBuilder(
+    column: $table.themeMode,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -2803,6 +2930,14 @@ class $$AppSettingsTableAnnotationComposer
     column: $table.linkedCloudUserId,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get dailyStepGoal => $composableBuilder(
+    column: $table.dailyStepGoal,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get themeMode =>
+      $composableBuilder(column: $table.themeMode, builder: (column) => column);
 }
 
 class $$AppSettingsTableTableManager
@@ -2839,20 +2974,28 @@ class $$AppSettingsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<bool> onboardingCompleted = const Value.absent(),
                 Value<String?> linkedCloudUserId = const Value.absent(),
+                Value<int> dailyStepGoal = const Value.absent(),
+                Value<String> themeMode = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 onboardingCompleted: onboardingCompleted,
                 linkedCloudUserId: linkedCloudUserId,
+                dailyStepGoal: dailyStepGoal,
+                themeMode: themeMode,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 Value<bool> onboardingCompleted = const Value.absent(),
                 Value<String?> linkedCloudUserId = const Value.absent(),
+                Value<int> dailyStepGoal = const Value.absent(),
+                Value<String> themeMode = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 onboardingCompleted: onboardingCompleted,
                 linkedCloudUserId: linkedCloudUserId,
+                dailyStepGoal: dailyStepGoal,
+                themeMode: themeMode,
               ),
           withReferenceMapper: (p0) => p0
               .map(

@@ -8,6 +8,8 @@ import 'package:everstride/features/health/data/repositories/health_repository_i
 import 'package:everstride/features/health/presentation/controllers/health_sync_controller.dart';
 import 'package:everstride/features/player/presentation/controllers/player_controller.dart';
 import 'package:everstride/features/player/presentation/screens/character_screen.dart';
+import 'package:everstride/features/settings/data/repositories/app_settings_repository_impl.dart';
+import 'package:everstride/features/settings/domain/entities/display_settings.dart';
 import 'package:everstride/features/settings/presentation/screens/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,6 +67,9 @@ class _FakeCloud extends PlayerCloudSyncController {
 void main() {
   late FakeHealthSyncController sync;
   late _FakeCloud cloud;
+  late FakeSettingsRepository settings;
+
+  setUp(() => settings = FakeSettingsRepository());
 
   Future<void> pumpSettings(
     WidgetTester tester, {
@@ -87,6 +92,7 @@ void main() {
       ProviderScope(
         overrides: [
           healthRepositoryProvider.overrideWithValue(FakeHealthRepository()),
+          appSettingsRepositoryProvider.overrideWithValue(settings),
           healthSyncControllerProvider.overrideWith(() => sync),
           authRepositoryProvider.overrideWithValue(auth ?? _FakeAuth()),
           playerCloudSyncControllerProvider.overrideWith(() => cloud),
@@ -200,6 +206,52 @@ void main() {
     expect(find.text('Wrong email or password'), findsOneWidget);
   });
 
+  testWidgets('Goals saves a new step goal', (tester) async {
+    await pumpSettings(tester);
+    await tapText(tester, 'Goals');
+    await tester.tap(find.byTooltip('Lower the goal'));
+    await tester.tap(find.byTooltip('Lower the goal'));
+    await tester.pump();
+    expect(settings.display.dailyStepGoal, 10000);
+
+    await tapText(tester, 'Save');
+    expect(settings.display.dailyStepGoal, 9000);
+    expect(find.text('9,000 steps a day'), findsOneWidget);
+  });
+
+  testWidgets('Goals stays within its limits', (tester) async {
+    settings.display = const DisplaySettings(dailyStepGoal: 1500);
+    await pumpSettings(tester);
+    await tapText(tester, 'Goals');
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byTooltip('Lower the goal'));
+      await tester.pump();
+    }
+    await tapText(tester, 'Save');
+    expect(settings.display.dailyStepGoal, 1000);
+  });
+
+  testWidgets('Goals keeps the dialog open when saving fails', (tester) async {
+    settings.failWrites = true;
+    await pumpSettings(tester);
+    await tapText(tester, 'Goals');
+    await tester.tap(find.byTooltip('Raise the goal'));
+    await tapText(tester, 'Save');
+    expect(find.text('Not saved'), findsOneWidget);
+
+    await tapText(tester, 'Cancel');
+    expect(find.text('10,000 steps a day'), findsOneWidget);
+  });
+
+  testWidgets('Appearance saves the choice right away', (tester) async {
+    await pumpSettings(tester);
+    await tapText(tester, 'Appearance');
+    await tapText(tester, 'Dark');
+    expect(settings.display.themeMode, AppThemeMode.dark);
+    await tapText(tester, 'Done');
+    expect(find.text('Dark'), findsOneWidget);
+  });
+
   testWidgets('Settings, the backup dialog, Character, and Sign In fit '
       '360 x 640 at 200% text size', (tester) async {
     tester.view.physicalSize = const Size(360, 640);
@@ -216,6 +268,12 @@ void main() {
     await tapText(tester, 'Review');
     expect(tester.takeException(), isNull);
     await tapText(tester, 'Cancel');
+    await tapText(tester, 'Goals');
+    expect(tester.takeException(), isNull);
+    await tapText(tester, 'Cancel');
+    await tapText(tester, 'Appearance');
+    expect(tester.takeException(), isNull);
+    await tapText(tester, 'Done');
     await tapText(tester, 'View Profile');
     expect(tester.takeException(), isNull);
 

@@ -42,6 +42,10 @@ class AppSettings extends Table {
   BoolColumn get onboardingCompleted =>
       boolean().withDefault(const Constant(false))();
   TextColumn get linkedCloudUserId => text().nullable()();
+  IntColumn get dailyStepGoal => integer().withDefault(const Constant(10000))();
+
+  /// An `AppThemeMode` name.
+  TextColumn get themeMode => text().withDefault(const Constant('system'))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -97,19 +101,21 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
     onUpgrade: (m, from, to) async {
+      // createTable uses the current columns, so a table created during this
+      // upgrade already has the ones that later steps add.
       if (from < 2) {
         await m.createTable(player);
       }
       if (from < 3) {
         await m.createTable(appSettings);
       }
-      if (from < 4) {
+      if (from >= 2 && from < 4) {
         await m.addColumn(player, player.hasReconciledHistoricalSteps);
       }
       if (from < 5) {
@@ -118,11 +124,15 @@ class AppDatabase extends _$AppDatabase {
       if (from < 6) {
         await m.createTable(dailyQuestInstances);
       }
-      if (from < 7) {
+      if (from >= 3 && from < 7) {
         await m.addColumn(appSettings, appSettings.linkedCloudUserId);
       }
       if (from < 8) {
         await m.createTable(metricEvents);
+      }
+      if (from >= 3 && from < 9) {
+        await m.addColumn(appSettings, appSettings.dailyStepGoal);
+        await m.addColumn(appSettings, appSettings.themeMode);
       }
     },
   );

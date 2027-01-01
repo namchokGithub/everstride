@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/errors/result.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../domain/entities/display_settings.dart';
 import '../../domain/repositories/app_settings_repository.dart';
 
 class AppSettingsRepositoryImpl implements AppSettingsRepository {
@@ -79,6 +80,54 @@ class AppSettingsRepositoryImpl implements AppSettingsRepository {
     } catch (e) {
       AppLogger.error('settings.state', 'Failed to save linked cloud user', e);
       return Err(Failure('Failed to save linked cloud user', cause: e));
+    }
+  }
+
+  @override
+  Future<Result<DisplaySettings>> getDisplaySettings() async {
+    try {
+      final row = await (_db.select(
+        _db.appSettings,
+      )..where((t) => t.id.equals(_settingsId))).getSingleOrNull();
+      if (row == null) return const Ok(DisplaySettings());
+      return Ok(
+        DisplaySettings(
+          dailyStepGoal: row.dailyStepGoal,
+          themeMode:
+              AppThemeMode.values.asNameMap()[row.themeMode] ??
+              AppThemeMode.system,
+        ),
+      );
+    } catch (e) {
+      AppLogger.error('settings.state', 'Failed to read display settings', e);
+      return Err(Failure('Failed to read display settings', cause: e));
+    }
+  }
+
+  @override
+  Future<Result<bool>> setDailyStepGoal(int goal) => _saveDisplaySetting(
+    AppSettingsCompanion(
+      id: const Value(_settingsId),
+      dailyStepGoal: Value(goal),
+    ),
+  );
+
+  @override
+  Future<Result<bool>> setThemeMode(AppThemeMode mode) => _saveDisplaySetting(
+    AppSettingsCompanion(
+      id: const Value(_settingsId),
+      themeMode: Value(mode.name),
+    ),
+  );
+
+  /// Writes only the columns set in [change]. The others keep their values.
+  Future<Result<bool>> _saveDisplaySetting(AppSettingsCompanion change) async {
+    try {
+      await _db.into(_db.appSettings).insertOnConflictUpdate(change);
+      return const Ok(true);
+    } catch (e) {
+      AppLogger.error('settings.state', 'Failed to save display setting', e);
+      return Err(Failure("That change wasn't saved. Try again.", cause: e));
     }
   }
 }

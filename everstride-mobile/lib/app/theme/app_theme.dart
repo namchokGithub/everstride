@@ -24,6 +24,10 @@ abstract final class AppTheme {
       extensions: [colors],
       colorScheme: scheme,
       scaffoldBackgroundColor: colors.surface,
+      dialogTheme: DialogThemeData(
+        backgroundColor: colors.panel,
+        surfaceTintColor: Colors.transparent,
+      ),
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
       ),

@@ -11,6 +11,7 @@ import '../../../../app/ui/cozy_panel.dart';
 import '../../../../app/ui/game_art.dart';
 import '../../../../app/ui/scene_scaffold.dart';
 import '../../../../core/errors/result.dart';
+import '../../../../core/utils/format_number.dart';
 import '../../../auth/data/repositories/auth_repository_impl.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/presentation/controllers/player_cloud_sync_controller.dart';
@@ -18,6 +19,8 @@ import '../../../health/presentation/controllers/health_availability_controller.
 import '../../../health/presentation/controllers/health_permission_controller.dart';
 import '../../../health/presentation/controllers/health_sync_controller.dart';
 import '../../../health/presentation/widgets/debug_steps_seeder.dart';
+import '../controllers/display_settings_controller.dart';
+import '../widgets/display_settings_dialogs.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -47,6 +50,7 @@ class SettingsScreen extends ConsumerWidget {
     final authAvailable = ref.watch(authRepositoryProvider).isAvailable;
     final backup = ref.watch(playerCloudSyncControllerProvider);
 
+    final display = ref.watch(displaySettingsProvider);
     final colors = CozyColors.of(context);
 
     return CozyScaffold(
@@ -100,6 +104,17 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     Divider(height: 1, color: colors.track),
                     _SettingsRow(
+                      icon: Icons.track_changes,
+                      label: 'Goals',
+                      detail:
+                          '${formatThousands(display.dailyStepGoal)} steps a day',
+                      onTap: () => showDialog<void>(
+                        context: context,
+                        builder: (_) => const StepGoalDialog(),
+                      ),
+                    ),
+                    Divider(height: 1, color: colors.track),
+                    _SettingsRow(
                       icon: Icons.sync,
                       label: 'Data & Sync',
                       detail:
@@ -110,6 +125,16 @@ class SettingsScreen extends ConsumerWidget {
                           : () => ref
                                 .read(healthSyncControllerProvider.notifier)
                                 .sync(),
+                    ),
+                    Divider(height: 1, color: colors.track),
+                    _SettingsRow(
+                      icon: Icons.palette_outlined,
+                      label: 'Appearance',
+                      detail: themeModeLabel(display.themeMode),
+                      onTap: () => showDialog<void>(
+                        context: context,
+                        builder: (_) => const AppearanceDialog(),
+                      ),
                     ),
                     Divider(height: 1, color: colors.track),
                     const _SettingsRow(

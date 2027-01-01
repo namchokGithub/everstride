@@ -5,8 +5,9 @@ import 'package:everstride/features/player/domain/repositories/local_game_snapsh
 import 'package:everstride/features/player/domain/repositories/player_cloud_repository.dart';
 import 'package:everstride/features/player/domain/repositories/player_repository.dart';
 import 'package:everstride/features/player/domain/usecases/bootstrap_cloud_sync_usecase.dart';
-import 'package:everstride/features/settings/domain/repositories/app_settings_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../support/camp_fakes.dart';
 
 class _FakeLocalSnapshots implements LocalGameSnapshotRepository {
   _FakeLocalSnapshots(this.snapshot);
@@ -37,26 +38,6 @@ class _FakeCloud implements PlayerCloudRepository {
     pushed = snapshot;
     return const Ok(true);
   }
-}
-
-class _FakeSettings implements AppSettingsRepository {
-  String? linkedUserId;
-
-  @override
-  Future<Result<String?>> getLinkedCloudUserId() async => Ok(linkedUserId);
-
-  @override
-  Future<Result<bool>> setLinkedCloudUserId(String? userId) async {
-    linkedUserId = userId;
-    return const Ok(true);
-  }
-
-  @override
-  Future<Result<bool>> getOnboardingCompleted() async => const Ok(false);
-
-  @override
-  Future<Result<bool>> setOnboardingCompleted(bool value) async =>
-      const Ok(true);
 }
 
 CloudGameSnapshot _snapshot({
@@ -99,7 +80,7 @@ void main() {
         ],
       );
       final cloud = _FakeCloud(remote);
-      final settings = _FakeSettings();
+      final settings = FakeSettingsRepository();
 
       final result = await BootstrapCloudSyncUseCase(
         local,
@@ -134,7 +115,7 @@ void main() {
   test('an absent remote save pushes the complete local snapshot', () async {
     final local = _FakeLocalSnapshots(_snapshot(level: 3));
     final cloud = _FakeCloud(null);
-    final settings = _FakeSettings();
+    final settings = FakeSettingsRepository();
 
     final result = await BootstrapCloudSyncUseCase(
       local,
@@ -153,7 +134,7 @@ void main() {
   test('the same linked account can back up its local snapshot', () async {
     final local = _FakeLocalSnapshots(_snapshot(level: 3));
     final cloud = _FakeCloud(_snapshot(level: 7));
-    final settings = _FakeSettings()..linkedUserId = 'user-a';
+    final settings = FakeSettingsRepository()..linkedUserId = 'user-a';
 
     final result = await BootstrapCloudSyncUseCase(
       local,
@@ -174,7 +155,7 @@ void main() {
     () async {
       final local = _FakeLocalSnapshots(_snapshot(level: 3));
       final cloud = _FakeCloud(_snapshot(level: 7));
-      final settings = _FakeSettings()..linkedUserId = 'user-a';
+      final settings = FakeSettingsRepository()..linkedUserId = 'user-a';
       final useCase = BootstrapCloudSyncUseCase(local, cloud, settings);
 
       final result = await useCase.call('user-b');
