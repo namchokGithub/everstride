@@ -41,7 +41,7 @@ class MenuScreen extends ConsumerWidget {
     final backup = ref.watch(playerCloudSyncControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Menu')),
+      appBar: AppBar(title: const Text('Settings')),
       body: ListView(
         children: [
           ListTile(

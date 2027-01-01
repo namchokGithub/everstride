@@ -220,3 +220,7 @@ storage.
 1. Run `flutter run --route=/ui-kit` in a debug build. The component gallery opens.
 2. Switch between light, dark, and scene. All text and the status bar icons stay
    readable, and the scene mode keeps the light colors.
+3. Open Camp, insert 500 test steps in Settings, then reopen the app. Energy rises
+   by 5 once. Use a signed-out device, because Cloud Backup uploads test steps too.
+4. Open Adventure, Journal, Character, and Settings from Camp. Back returns to Camp.
+5. On a fresh install, both **Continue** and **Not now** reach Camp.

@@ -14,6 +14,8 @@ Real-world steps → Energy → Adventures and Quests → EXP and Gold → Chara
 
 - Reads step counts from Android Health Connect.
 - The first sync covers the last 7 days, including today.
+- Steps sync when Camp opens, when the app returns to the foreground, and when
+  the player taps the step counter.
 - Steps that have already been rewarded are never rewarded again.
 
 ## Energy

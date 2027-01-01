@@ -6,6 +6,7 @@ import '../../../../core/errors/result.dart';
 import '../../../quest/domain/entities/quest_instance.dart';
 import '../../../quest/domain/quest_catalog.dart';
 import '../../../quest/presentation/controllers/quest_controller.dart';
+import '../widgets/daily_steps_tile.dart';
 
 class JournalScreen extends ConsumerWidget {
   const JournalScreen({super.key});
@@ -40,6 +41,7 @@ class JournalScreen extends ConsumerWidget {
           Text("Today's Quests", style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),
           for (final instance in sorted) _QuestCard(instance: instance),
+          const DailyStepsTile(),
         ],
       ),
     );

@@ -9,11 +9,18 @@ class HealthPermissionController extends Notifier<AsyncValue<Result<bool>>?> {
     // Recheck the real OS permission state on load, instead of assuming
     // "not requested" — the displayed status must never go stale relative
     // to what Health Connect actually has granted.
-    _recheckCurrentStatus();
+    _readCurrentStatus();
     return null;
   }
 
-  Future<void> _recheckCurrentStatus() async {
+  /// Rereads the permission without showing a dialog. Leaves a permission
+  /// request that is still open alone.
+  Future<void> refresh() async {
+    if (state?.isLoading ?? false) return;
+    await _readCurrentStatus();
+  }
+
+  Future<void> _readCurrentStatus() async {
     state = await AsyncValue.guard(
       () => ref.read(healthRepositoryProvider).hasPermission(),
     );

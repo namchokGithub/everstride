@@ -4,6 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/errors/result.dart';
 import '../../features/settings/data/repositories/app_settings_repository_impl.dart';
+import '../theme/cozy_colors.dart';
+import '../theme/cozy_text.dart';
+import '../ui/cozy_divider.dart';
+import '../ui/game_art.dart';
+import '../ui/scene_scaffold.dart';
 
 String resolveSplashDestination({required bool onboardingCompleted}) {
   return onboardingCompleted ? '/home' : '/onboarding';
@@ -38,24 +43,25 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset('lib/assets/bg.png', fit: BoxFit.cover),
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset('lib/assets/branding/splash-logo.png', width: 220),
-                const SizedBox(height: 24),
-                const CircularProgressIndicator(color: Colors.white),
-              ],
-            ),
+  Widget build(BuildContext context) => SceneScaffold(
+    scene: GameArt.sceneSplash,
+    child: Column(
+      children: [
+        const Spacer(),
+        const ArtImage(GameArt.logo, width: 300, height: 260),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Text(
+            'Every step shapes your journey.',
+            textAlign: TextAlign.center,
+            style: CozyText.section.copyWith(color: CozyColors.light.ink),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+        const SizedBox(height: 12),
+        const CozyDivider(),
+        const Spacer(flex: 4),
+      ],
+    ),
+  );
 }

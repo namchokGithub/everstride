@@ -4,6 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/health/presentation/controllers/health_permission_controller.dart';
 import '../../features/settings/data/repositories/app_settings_repository_impl.dart';
+import '../theme/cozy_colors.dart';
+import '../theme/cozy_text.dart';
+import '../ui/cozy_button.dart';
+import '../ui/cozy_divider.dart';
+import '../ui/game_art.dart';
+import '../ui/scene_scaffold.dart';
 
 class PermissionScreen extends ConsumerWidget {
   const PermissionScreen({super.key});
@@ -18,73 +24,74 @@ class PermissionScreen extends ConsumerWidget {
     final permission = ref.watch(healthPermissionControllerProvider);
     final requesting = permission?.isLoading ?? false;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
+    final colors = CozyColors.of(context);
+
+    return CozyScaffold(
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
           padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 24),
-              const Text(
-                'Connect Your Activity',
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Allow access to your step data through Health Connect.',
-              ),
-              const Spacer(),
-              const _PermissionBullet(text: 'Read your step count'),
-              const _PermissionBullet(text: 'Track daily activity'),
-              const _PermissionBullet(text: 'Used only for gameplay'),
-              const _PermissionBullet(text: 'You can change this anytime'),
-              const Spacer(),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: requesting
-                      ? null
-                      : () async {
-                          await ref
-                              .read(healthPermissionControllerProvider.notifier)
-                              .requestPermission();
-                          if (!context.mounted) return;
-                          await _continue(context, ref);
-                        },
-                  child: const Text('Continue'),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - 48).clamp(0, double.infinity),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                Column(
+                  children: [
+                    const ArtImage(
+                      GameArt.permissionLink,
+                      width: 240,
+                      height: 240,
+                    ),
+                    const SizedBox(height: 24),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'Connect\nYour Activity',
+                        textAlign: TextAlign.center,
+                        style: CozyText.title.copyWith(color: colors.ink),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Use step data for gameplay.',
+                      textAlign: TextAlign.center,
+                      style: CozyText.body.copyWith(color: colors.ink),
+                    ),
+                    const SizedBox(height: 32),
+                    const CozyDivider(),
+                    const SizedBox(height: 32),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 12),
-              Center(
-                child: TextButton(
-                  onPressed: requesting ? null : () => _continue(context, ref),
-                  child: const Text('Not now'),
+                Column(
+                  children: [
+                    CozyButton(
+                      label: 'Continue',
+                      busy: requesting,
+                      minHeight: 72,
+                      onPressed: () async {
+                        await ref
+                            .read(healthPermissionControllerProvider.notifier)
+                            .requestPermission();
+                        if (!context.mounted) return;
+                        await _continue(context, ref);
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    CozyButton(
+                      label: 'Not now',
+                      variant: CozyButtonVariant.secondary,
+                      onPressed: requesting
+                          ? null
+                          : () => _continue(context, ref),
+                    ),
+                  ],
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _PermissionBullet extends StatelessWidget {
-  const _PermissionBullet({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          const Icon(Icons.check_circle_outline, size: 20),
-          const SizedBox(width: 8),
-          Expanded(child: Text(text)),
-        ],
       ),
     );
   }

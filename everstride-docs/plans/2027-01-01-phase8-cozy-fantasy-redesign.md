@@ -1,6 +1,6 @@
 # Phase 8: Cozy fantasy UI redesign plan
 
-> **Status: In progress.** PR 1 is implemented. Start each later PR only when the
+> **Status: In progress.** PRs 1 to 3 are implemented. Start each later PR only when the
 > user asks for it.
 >
 > **For agentic workers:** Use superpowers:executing-plans or
@@ -249,20 +249,22 @@ PR 3 can run beside PR 2. PR 4 and PR 5 can run beside each other. PRs 2, 4, and
 `health_sync_controller.dart`, and `menu_screen.dart` (header only). Update the
 shell and home tests.
 
-- [ ] Replace the tabs with a plain `ShellRoute`. Camp stays at `/home`. The other
+- [x] Replace the tabs with a plain `ShellRoute`. Camp stays at `/home`. The other
       screens, including the result and Sign In, open on top of it.
       `/menu` becomes `/settings`.
-- [ ] Keep `AppShell` as the wrapper that watches
-      `playerCloudSyncControllerProvider`. If this watch moves into Camp,
-      Riverpod pauses it when another screen covers Camp, and Cloud Backup stops.
-- [ ] Add a provider for today's steps, separate from the selected date.
-- [ ] Make `sync()` return early while a sync is running. Two syncs at once could
+- [x] Keep `AppShell` as the wrapper that watches
+      `playerCloudSyncControllerProvider`, so Cloud Backup runs on every screen.
+- [x] Add a provider for today's steps, separate from the selected date.
+- [x] Make `sync()` return early while a sync is running. Two syncs at once could
       credit the same steps twice.
-- [ ] Sync when Camp opens and when the app resumes. Do neither without permission.
-- [ ] Keep the two Health Connect states, unavailable and permission denied, as a
+- [x] Sync when Camp opens and when the app resumes. Do neither without permission.
+- [x] Wait for the player to load before any sync. On a new install, loading
+      credits the steps already stored as rewarded. A sync that finishes first
+      would have the same steps credited twice.
+- [x] Keep the two Health Connect states, unavailable and permission denied, as a
       panel in place of the step counter.
-- [ ] Add a temporary date row to Journal so that the date picker is never missing.
-- [ ] Unit: two `sync()` calls at once run the use case once. Resume without
+- [x] Add a temporary date row to Journal so that the date picker is never missing.
+- [x] Unit: two `sync()` calls at once run the use case once. Resume without
       permission does not sync. Cloud sync still pushes while Journal covers Camp.
       Each navigation item opens its screen, and back returns to Camp.
 - [ ] Live: add 500 debug steps, reopen the app, and see Energy rise by 5 once.
@@ -272,10 +274,10 @@ shell and home tests.
 **Files:** `splash_screen.dart`, `onboarding_screen.dart`,
 `permission_screen.dart`, and their tests.
 
-- [ ] Rebuild the three screens. Keep `resolveSplashDestination` and the current
+- [x] Rebuild the three screens. Keep `resolveSplashDestination` and the current
       permission logic.
-- [ ] Permission copy: "Use step data for gameplay."
-- [ ] Unit: **Not now** completes onboarding and opens Camp. **Get Started** works
+- [x] Permission copy: "Use step data for gameplay."
+- [x] Unit: **Not now** completes onboarding and opens Camp. **Get Started** works
       from every page.
 - [ ] Live: a fresh install reaches Camp through both **Continue** and **Not now**.
 

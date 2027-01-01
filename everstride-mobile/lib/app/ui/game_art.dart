@@ -5,6 +5,7 @@ import '../theme/cozy_colors.dart';
 /// Every picture in the redesign. Add `<fileName>.webp` to `lib/assets/art/`
 /// and it replaces the fallback on the next build.
 enum GameArt {
+  logo('logo'),
   sceneSplash('scene_splash'),
   sceneOnboarding1('scene_onboarding_1'),
   sceneOnboarding2('scene_onboarding_2'),
@@ -38,8 +39,12 @@ enum GameArt {
 
   final String fileName;
 
-  /// Null for scenes, which fall back to the existing background picture.
+  /// Null for pictures that fall back to [fallbackPicture].
   final IconData? fallbackIcon;
+
+  String get fallbackPicture => this == logo
+      ? 'lib/assets/branding/splash-logo.png'
+      : 'lib/assets/bg.png';
 
   String get assetPath => 'lib/assets/art/$fileName.webp';
 }
@@ -83,7 +88,7 @@ class ArtImage extends StatelessWidget {
       final icon = art.fallbackIcon;
       if (icon == null) {
         return Image.asset(
-          'lib/assets/bg.png',
+          art.fallbackPicture,
           width: width,
           height: height,
           fit: fit,

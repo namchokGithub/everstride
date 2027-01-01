@@ -8,15 +8,17 @@ import '../features/auth/presentation/screens/auth_screen.dart';
 import '../features/journal/presentation/screens/journal_screen.dart';
 import '../features/player/presentation/screens/character_screen.dart';
 import '../features/settings/presentation/screens/menu_screen.dart';
-import 'screens/home_screen.dart';
+import 'screens/camp_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/permission_screen.dart';
 import 'screens/splash_screen.dart';
 import 'shell/app_shell.dart';
 import 'ui/ui_kit_screen.dart';
 
-final router = GoRouter(
-  initialLocation: '/splash',
+final router = createRouter();
+
+GoRouter createRouter({String initialLocation = '/splash'}) => GoRouter(
+  initialLocation: initialLocation,
   routes: [
     if (kDebugMode)
       GoRoute(
@@ -32,56 +34,33 @@ final router = GoRouter(
       path: '/permission',
       builder: (context, state) => const PermissionScreen(),
     ),
-    GoRoute(
-      path: '/adventure-result',
-      builder: (context, state) =>
-          AdventureResultScreen(result: state.extra as AdventureResult),
-    ),
-    GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) =>
-          AppShell(navigationShell: navigationShell),
-      branches: [
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/home',
-              builder: (context, state) => const HomeScreen(),
-            ),
-          ],
+    // Camp is the base. The other screens are pushed on top of it.
+    ShellRoute(
+      builder: (context, state, child) => AppShell(child: child),
+      routes: [
+        GoRoute(path: '/home', builder: (context, state) => const CampScreen()),
+        GoRoute(
+          path: '/adventure',
+          builder: (context, state) => const AdventureScreen(),
         ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/adventure',
-              builder: (context, state) => const AdventureScreen(),
-            ),
-          ],
+        GoRoute(
+          path: '/adventure-result',
+          builder: (context, state) =>
+              AdventureResultScreen(result: state.extra as AdventureResult),
         ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/journal',
-              builder: (context, state) => const JournalScreen(),
-            ),
-          ],
+        GoRoute(
+          path: '/journal',
+          builder: (context, state) => const JournalScreen(),
         ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/character',
-              builder: (context, state) => const CharacterScreen(),
-            ),
-          ],
+        GoRoute(
+          path: '/character',
+          builder: (context, state) => const CharacterScreen(),
         ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/menu',
-              builder: (context, state) => const MenuScreen(),
-            ),
-          ],
+        GoRoute(
+          path: '/settings',
+          builder: (context, state) => const MenuScreen(),
         ),
+        GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
       ],
     ),
   ],

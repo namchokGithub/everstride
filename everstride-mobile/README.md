@@ -54,7 +54,7 @@ SUPABASE_URL=<Project URL>
 SUPABASE_ANON_KEY=<Publishable key>
 ```
 
-Copy the values from the Supabase project's Connect/API settings. Use the publishable key only; never put a secret or service-role key in the app. Without both values, the app remains fully playable locally and Cloud Backup is unavailable in Menu. With them, players can create an email/password account and back up Player, Health checkpoint, and Daily Quest state.
+Copy the values from the Supabase project's Connect/API settings. Use the publishable key only; never put a secret or service-role key in the app. Without both values, the app remains fully playable locally and Cloud Backup is unavailable in Settings. With them, players can create an email/password account and back up Player, Health checkpoint, and Daily Quest state.
 
 Cloud Backup is currently intended for one primary device. A new device with an existing backup asks whether to Restore or Replace it. Simultaneous play on multiple devices is not yet conflict-safe; see `everstride-docs/PROGRESS.md`.
 
@@ -84,7 +84,7 @@ For current build status and what to work on next, see `everstride-docs/PROGRESS
 
 ## Testing Health Connect on an Emulator
 
-An emulator has no pedometer, so it never generates real step data — Health Connect will read `0` steps even after granting permission. In debug builds, Menu → Debug Tools has a Test steps field (default `100`) and an insert button. It writes that amount into a past Health Connect time slot for the selected date, so the read path can be exercised without a real device. Sync afterward to convert newly rewardable Steps into Energy.
+An emulator has no pedometer, so it never generates real step data — Health Connect will read `0` steps even after granting permission. In debug builds, Settings → Debug Tools has a Test steps field (default `100`) and an insert button. It writes that amount into a past Health Connect time slot for the selected date, so the read path can be exercised without a real device. Tap the step counter on Camp afterward to convert newly rewardable Steps into Energy.
 
 If the app's own permission requests stop showing a dialog and just silently fail (`SecurityException` in logcat, or a "No requestable permission in the request" log line), the permission is likely stuck with a `USER_FIXED` flag from earlier manual testing (e.g. mixing `adb shell pm revoke` with denying the real dialog). Clear it with:
 

@@ -18,7 +18,10 @@ class HealthSyncController extends Notifier<AsyncValue<Result<SyncResult>>?> {
   @override
   AsyncValue<Result<SyncResult>>? build() => null;
 
+  /// Does nothing while another sync is running. Two at once could read the
+  /// same rewarded total and credit the same steps twice.
   Future<void> sync() async {
+    if (state?.isLoading ?? false) return;
     state = const AsyncValue.loading();
     final result = await AsyncValue.guard(
       () => ref.read(syncHealthDataUseCaseProvider).call(),
