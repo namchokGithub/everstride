@@ -32,6 +32,7 @@ Everstride is an Android-first, health-powered RPG where real-world walking beco
 | [Daily Quests](game-design/quests.md)               | Optional daily goals, rewards, and rollover rules                     |
 | [Economy](game-design/economy.md)                   | Gold principles and implemented Trail Supplies                        |
 | [Balancing](game-design/balancing.md)               | Current values, measurement questions, and tuning policy              |
+| [Art checklist](ART_CHECKLIST.md)                   | Pictures the redesign still needs, with names and sizes              |
 | [Mobile app README](../everstride-mobile/README.md) | Local setup and day-to-day development for the Flutter application   |
 
 ## Where to start

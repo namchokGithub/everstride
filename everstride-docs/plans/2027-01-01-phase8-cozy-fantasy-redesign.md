@@ -190,16 +190,7 @@ after the next build.
 Put files in `everstride-mobile/lib/assets/art/`. Deliver scenes without text,
 buttons, or panels painted in. Use WebP.
 
-| Files                                                                                                            | Size in px             | Notes                                                                                                               |
-| ---------------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `scene_splash`, `scene_onboarding_1` to `_3`, `scene_camp`, `scene_exploring`, `scene_result`, `scene_character` | 1440 x 3120            | Full screen. Keep the character inside the middle 70% of the height, because shorter phones crop the top and bottom |
-| `card_greenwood`                                                                                                 | 1200 x 600             | Adventure scene card                                                                                                |
-| `permission_link`, `journal_book`                                                                                | 900 wide, transparent  | Centered illustrations                                                                                              |
-| `avatar`                                                                                                         | 256 x 256              | Camp and Settings                                                                                                   |
-| `nav_camp`, `nav_adventure`, `nav_journal`, `nav_character`                                                      | 192 x 192, transparent | Navigation                                                                                                          |
-| `ic_energy`, `ic_gold`, `ic_exp`, `ic_steps`, `ic_compass`, `ic_leaf`, `ic_mountain`                             | 192 x 192, transparent | Small icons                                                                                                         |
-| `supply_potion`, `supply_pouch`, `supply_riceball`                                                               | 256 x 256, transparent | Trail Supplies                                                                                                      |
-| `frame_corner`, `laurel`                                                                                         | 192 x 192, transparent | Journal corners and the result headline                                                                             |
+The files, sizes, and safe areas are in the [art checklist](../ART_CHECKLIST.md).
 
 Settings row icons, arrows, and checks stay as code-drawn icons.
 
