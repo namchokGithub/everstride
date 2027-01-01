@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/adventure/presentation/models/adventure_result.dart';
@@ -12,10 +13,16 @@ import 'screens/onboarding_screen.dart';
 import 'screens/permission_screen.dart';
 import 'screens/splash_screen.dart';
 import 'shell/app_shell.dart';
+import 'ui/ui_kit_screen.dart';
 
 final router = GoRouter(
   initialLocation: '/splash',
   routes: [
+    if (kDebugMode)
+      GoRoute(
+        path: '/ui-kit',
+        builder: (context, state) => const UiKitScreen(),
+      ),
     GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
     GoRoute(
       path: '/onboarding',

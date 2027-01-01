@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'cozy_colors.dart';
+
 class AppTheme {
   const AppTheme._();
 
@@ -17,6 +19,7 @@ class AppTheme {
 
   static ThemeData get light => ThemeData(
     useMaterial3: true,
+    extensions: const [CozyColors.light],
     scaffoldBackgroundColor: backgroundColor,
     colorScheme: ColorScheme.fromSeed(
       seedColor: jade,
@@ -41,6 +44,7 @@ class AppTheme {
 
   static ThemeData get dark => ThemeData(
     useMaterial3: true,
+    extensions: const [CozyColors.dark],
     scaffoldBackgroundColor: deepNavy,
     colorScheme: ColorScheme.fromSeed(
       seedColor: jade,

@@ -19,6 +19,7 @@ Everstride is an Android-first, health-powered RPG where real-world walking beco
 | Document                                            | Purpose                                                              |
 | --------------------------------------------------- | -------------------------------------------------------------------- |
 | [Project context](CONTEXT.md)                       | Product vision, core loop, stack, constraints, and current milestone |
+| [Features](FEATURE.md)                              | What the player can do in the current build                          |
 | [Development plan](EVERSTRIDE_PLAN.md)              | MVP scope, architecture principles, and phased implementation plan   |
 | [Progress tracker](PROGRESS.md)                     | What is complete, what is next, and the active checklist             |
 | [Architecture decisions](DECISIONS.md)              | Key technical decisions, their rationale, and revisit conditions     |

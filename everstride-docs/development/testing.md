@@ -214,3 +214,9 @@ storage.
    tooltips appear. With a screen reader on, both controls are announced.
 7. Switch between light and dark modes → scaffold, app bar, and primary-button
    contrast remain deliberate and readable in both modes.
+
+## Phase 8: UI redesign
+
+1. Run `flutter run --route=/ui-kit` in a debug build. The component gallery opens.
+2. Switch between light, dark, and scene. All text and the status bar icons stay
+   readable, and the scene mode keeps the light colors.

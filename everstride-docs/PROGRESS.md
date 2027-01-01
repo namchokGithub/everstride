@@ -19,6 +19,7 @@ Multi-device Save Safety ก่อนเปิดให้เล่นสลั�
 1. ออกแบบ Multi-device Save Safety (Phase 7.1) และทดสอบ conflict/offline restore
 2. Phase 6.1 (implement แล้ว): รัน manual database checks และเก็บ baseline การเล่น 1–2 สัปดาห์
 3. Phase 7 (implement แล้ว): รัน manual checks ด้าน visual, screen reader, reduced motion และ light/dark
+4. Phase 8 (UI redesign ตาม UX board): PR 1 Foundation เสร็จแล้ว จอจริงยังเป็นแบบเดิม ถัดไปคือ PR 2 — ดู [plan](plans/2027-01-01-phase8-cozy-fantasy-redesign.md)
 
 ## Checklist implementation history
 
